@@ -100,9 +100,14 @@ El segundo argumento es el `Icon=` del `.desktop`; escribe `src/apps/scalable/<n
 | Ajustes | `os.nodalix.Settings.svg` | — |
 | Archivos (Archivador) | `os.nodalix.Archivador.svg` | — |
 
-El icono de Nodalix Store es propio: una bolsa blanca con una «N» sobre una baldosa turquesa-azul del mismo tamaño y radio que el resto de iconos de aplicación. Sustituye al icono de Bazaar (`io.github.kolunmi.Bazaar.svg`), que se mantiene solo para el Bazaar original y ya no se usa para la tienda de Nodalix.
+Los cuatro iconos son originales, dibujados en vectores planos (sin degradados ni imágenes incrustadas) sobre la retícula de Colloid: baldosa de 224 px en el lienzo de 256, radio de 51,5 px y una franja de sombra de una sola pieza. Son los que usan los `.desktop` de las apps propias de Nodalix; los iconos de GNOME System Monitor y GNOME Settings no cambian.
 
-Los iconos de Monitor del sistema (una gráfica con trazas de CPU y memoria sobre dos medidores), de Ajustes (tres controles deslizantes) y de Archivos (una carpeta con papeles) son originales, con la baldosa de Colloid y la paleta del icono de la Tienda. Son los que usan los `.desktop` de las apps propias de Nodalix; los iconos de GNOME System Monitor y GNOME Settings no cambian.
+- **Archivador:** carpeta plana en dos tonos de turquesa con papeles, sobre baldosa gris claro.
+- **Ajustes:** tres controles deslizantes blancos sobre violeta (`#6B4CE8`).
+- **Monitor del sistema:** línea de pulso blanca sobre verde (`#0B9A80`).
+- **Nodalix Store:** bolsa blanca sobre naranja (`#F08A00`). Sustituye al icono de Bazaar (`io.github.kolunmi.Bazaar.svg`), que se mantiene solo para el Bazaar original.
+
+Cada uno es un archivo propio: no son enlaces a `file-manager.svg`, `preferences-system.svg` ni `utilities-system-monitor.svg`, que siguen siendo los iconos genéricos de Colloid con sus muchos alias. Se pasan por svgo (`multipass`, `floatPrecision` 2, conservando `viewBox`).
 
 ## Iconos Colloid para más aplicaciones
 
