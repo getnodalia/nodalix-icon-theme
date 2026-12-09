@@ -100,14 +100,16 @@ El segundo argumento es el `Icon=` del `.desktop`; escribe `src/apps/scalable/<n
 | Ajustes | `os.nodalix.Settings.svg` | — |
 | Archivos (Archivador) | `os.nodalix.Archivador.svg` | — |
 
-Los cuatro iconos son originales, dibujados en vectores planos (sin degradados ni imágenes incrustadas) sobre la retícula de Colloid: baldosa de 224 px en el lienzo de 256, radio de 51,5 px y una franja de sombra de una sola pieza. Son los que usan los `.desktop` de las apps propias de Nodalix; los iconos de GNOME System Monitor y GNOME Settings no cambian.
+Las apps Nodalia llevan el retrato de una persona; las apps del sistema son de la misma familia y llevan un **objeto**: dibujado como un grabado (contorno de tinta, relleno de papel y sombra rayada), en blanco y negro sobre el color de la app y saliendo del borde inferior de la baldosa, igual que los bustos. Son los iconos que usan los `.desktop` de las apps propias de Nodalix; los de GNOME System Monitor y GNOME Settings no cambian.
 
-- **Archivador:** carpeta plana en dos tonos de turquesa con papeles, sobre baldosa gris claro.
-- **Ajustes:** tres controles deslizantes blancos sobre violeta (`#6B4CE8`).
-- **Monitor del sistema:** línea de pulso blanca sobre verde (`#0B9A80`).
-- **Nodalix Store:** bolsa blanca sobre naranja (`#F08A00`). Sustituye al icono de Bazaar (`io.github.kolunmi.Bazaar.svg`), que se mantiene solo para el Bazaar original.
+- **Archivador:** un archivador de tres cajones sobre turquesa (`#1FAED2` a `#0A7C9B`).
+- **Ajustes:** un regulador centrífugo, el mecanismo que mantiene una máquina en su punto, sobre violeta (`#8468F2` a `#5636CC`).
+- **Monitor del sistema:** un manómetro sobre verde (`#16B598` a `#0A826C`).
+- **Nodalix Store:** una balanza de tienda, con género en un plato y una pesa en el otro, sobre naranja (`#F7A224` a `#D97400`). Sustituye al icono de Bazaar (`io.github.kolunmi.Bazaar.svg`), que se mantiene solo para el Bazaar original.
 
-Cada uno es un archivo propio: no son enlaces a `file-manager.svg`, `preferences-system.svg` ni `utilities-system-monitor.svg`, que siguen siendo los iconos genéricos de Colloid con sus muchos alias. Se pasan por svgo (`multipass`, `floatPrecision` 2, conservando `viewBox`).
+Los dibuja `tools/nodalix-system-icons.py`, que solo necesita Python: sin argumentos regenera los cuatro y con uno o varios nombres, solo esos. Un icono no se retoca a mano; se cambia el dibujo en el script y se regenera. Los dibujos son originales y vectoriales, sobre la retícula de Colloid (baldosa de 224 px en el lienzo de 256, radio de 51,5 px y una franja de sombra de una sola pieza). Usan solo trazados, recortes y un degradado de dos tonos: sin filtros, patrones, fuentes ni imágenes incrustadas, para que cualquier renderizador de SVG los pinte igual. El rayado son líneas reales recortadas a su forma, y la sombra del objeto es el propio objeto en negro, dos veces y desplazado.
+
+Cada uno es un archivo propio: no son enlaces a `file-manager.svg`, `preferences-system.svg` ni `utilities-system-monitor.svg`, que siguen siendo los iconos genéricos de Colloid con sus muchos alias.
 
 ## Iconos Colloid para más aplicaciones
 
