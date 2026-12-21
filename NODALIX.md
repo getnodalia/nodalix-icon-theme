@@ -103,6 +103,11 @@ El segundo argumento es el `Icon=` del `.desktop`; escribe `src/apps/scalable/<n
 | Calculadora | `os.nodalix.Calculator.svg` | — |
 | Editor de texto | `os.nodalix.Editor.svg` | — |
 | Capturas | `os.nodalix.Screenshot.svg` | — |
+| Calendario | `os.nodalix.Calendar.svg` | — |
+| Mapas | `os.nodalix.Maps.svg` | — |
+| Notas | `os.nodalix.Notes.svg` | — |
+| Recordatorios | `os.nodalix.Reminders.svg` | — |
+| Tiempo | `os.nodalix.Weather.svg` | — |
 | Brújula | `dev.danielmiguelt.Brujula.svg` | `brujula`, `org.gnome.Epiphany` |
 | Buzón | `dev.danielmiguelt.Buzon.svg` | — |
 
@@ -119,6 +124,11 @@ Las apps Nodalia llevan el retrato de una persona; las apps del sistema son de l
 - **Capturas:** una cámara de fuelle, sobre verde oliva (`#93A344` a `#616F24`).
 - **Brújula:** un compás de barco colgado de su horquilla, sobre el verde de la app (`#55DA96` a `#19A662`).
 - **Buzón:** un buzón de columna con una carta entrando, sobre el rojo de la app (`#F76558` a `#C9271D`).
+- **Calendario:** un calendario de taco sobre su peana, sobre teja (`#EE7C4B` a `#B9461C`).
+- **Mapas:** un globo terráqueo de sobremesa en su meridiano, sobre ocre (`#CBA063` a `#936A2E`).
+- **Notas:** un cuaderno con su cinta y un lápiz encima, sobre amarillo (`#F5C73A` a `#C99500`).
+- **Recordatorios:** una lista en su tablilla, con lo hecho marcado, sobre índigo (`#6472EA` a `#3540B2`).
+- **Tiempo:** una veleta de gallo, sobre azul cielo (`#66C1F2` a `#2886C6`).
 
 Los dibuja `tools/nodalix-system-icons.py`, que solo necesita Python: sin argumentos regenera todos y con uno o varios nombres, solo esos. Un icono no se retoca a mano; se cambia el dibujo en el script y se regenera. Los dibujos son originales y vectoriales, sobre la retícula de Colloid (baldosa de 224 px en el lienzo de 256, radio de 51,5 px y una franja de sombra de una sola pieza). Usan solo trazados, recortes y un degradado de dos tonos: sin filtros, patrones, fuentes ni imágenes incrustadas, para que cualquier renderizador de SVG los pinte igual. El rayado son líneas reales recortadas a su forma, y la sombra del objeto es el propio objeto en negro, dos veces y desplazado.
 

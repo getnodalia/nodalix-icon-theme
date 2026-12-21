@@ -11,7 +11,9 @@ hatched shade) and rising from the bottom edge of the tile like the busts do:
   Monitor     a pressure gauge         Calculator  an abacus
   Tienda      a shop scale             Editor      a quill in its inkwell
   Brújula     a ship's compass         Screenshot  a folding camera
-  Buzón       a pillar box
+  Buzón       a pillar box          Calendar    a tear-off calendar
+  Maps        a desk globe          Notes       a notebook and pencil
+  Reminders   a list on its board   Weather     a weathercock
 
 Brújula and Buzón keep their portraits on other systems.
 
@@ -357,6 +359,125 @@ def postbox(a):
     a.shape(circle(128, 218, 6), fill=INK, width=2)
 
 
+def calendar(a):
+    """Calendario: a tear-off calendar standing on its wooden block."""
+    # the block that holds the pad
+    a.hatch('M38 218 54 204H220L204 218z', (38, 204, 220, 218), gap=7)
+    a.hatch('M204 218 220 204V252L204 268z', (204, 204, 220, 268), gap=4.4, width=2)
+    a.shape(rect(38, 218, 166, 48))
+    a.line('M48 236H194M48 250H160', 1.6, opacity=.5)
+    # the thickness of the pad, one leaf under another
+    a.hatch('M184 68 198 76V214L184 218z', (184, 68, 198, 218), gap=4.4, width=2)
+    # the leaf of the day, its corner already lifting
+    a.shape('M58 68H184V188L154 218H58z')
+    a.shape('M154 218c4-14 3-22 0-30 9 4 18 3 30 0z', width=3.8)
+    a.hatch(rect(58, 68, 126, 28), (58, 68, 184, 96), gap=4.4, width=2)
+    for x in (86, 156):
+        a.shape(circle(x, 82, 5), fill=INK, width=3)
+        a.rod(f'M{x} 82V60a9 9 0 0 0-18 0', width=8)
+    # the date
+    a.line('M88 126 103 114V180', 14)
+    a.line('M121 116H158L135 180', 14)
+    a.line('M76 200H136', 3)
+
+
+def globe(a):
+    """Mapas: a desk globe turning on its brass meridian."""
+    cx, cy = 122, 122
+    # the turned foot
+    a.shape(rect(114, 196, 22, 36), width=4.2)
+    a.hatch('M82 266c0-26 18-40 43-40s43 14 43 40z', (82, 226, 168, 266), gap=4.4, width=2)
+    a.shape(rect(108, 222, 34, 10, 4), width=3.8)
+    # the meridian: a half ring from pole to pole
+    a.rod('M150 40A86 86 0 0 1 126 207', width=11)
+    a.shape(circle(cx, cy, 74))
+    ball = circle(cx, cy, 74)
+    if not a.mono:
+        a.defs.append(f'<clipPath id="sphere"><path d="{ball}"/></clipPath>')
+        a.out.append('<g clip-path="url(#sphere)">')
+    # parallels and meridians
+    for y, bow in ((86, 10), (122, 14), (158, 10)):
+        a.line(f'M46 {y - bow}q76 {2 * bow} 152 0', 2)
+    a.line(f'M{cx} 48V196', 2)
+    for half in (38, 62):
+        a.line(f'M{cx} 48C{cx - half * 1.35:.0f} 76 {cx - half * 1.35:.0f} 168 {cx} 196', 2)
+        a.line(f'M{cx} 48C{cx + half * 1.35:.0f} 76 {cx + half * 1.35:.0f} 168 {cx} 196', 2)
+    # the continents
+    for land, box in (
+            ('M66 80c14-18 37-27 52-20 9 5-4 12 2 20 7 9 22 4 22 16 0 10-17 6-24 15-6 8 5 17-6 22-10 4-13-9-23-11'
+             '-12-3-28-2-31-14-2-10 4-21 8-28z', (58, 60, 142, 135)),
+            ('M118 140c13-6 30 1 41-5 9-5 19-2 17 8-3 13-19 14-22 27-2 10-11 24-21 20-9-4-3-17-9-26-5-8-16-19-6-24z',
+             (108, 133, 178, 192))):
+        a.hatch(land, box, gap=4.4, width=2, rising=False, width_outline=3.8)
+    if not a.mono:
+        a.out.append('</g>')
+    a.line(ball, OUTLINE)
+    for x, y in ((150, 40), (126, 207)):
+        a.shape(circle(x, y, 9), fill=INK, width=3)
+
+
+def notebook(a):
+    """Notas: a bound notebook with its ribbon, and the pencil laid across it."""
+    a.hatch('M184 58 198 68V262H184z', (184, 58, 198, 262), gap=4.4, width=2)
+    a.shape(rect(56, 46, 128, 220, 8))
+    a.hatch('M64 46H82V262H64a8 8 0 0 1-8-8V54a8 8 0 0 1 8-8z', (56, 46, 82, 262), gap=4.4, width=2)
+    # the label
+    a.shape(rect(98, 68, 68, 50, 4), width=3.8)
+    a.line('M108 82h48M108 93h48M108 104h30', 3)
+    # the ribbon that keeps the place
+    a.shape('M152 46h16v98l-8-10-8 10z', fill=INK, width=3)
+    # the pencil, sharpened at the lower left
+    a.hatch('M84 196 190 138 204 164 98 222z', (84, 138, 204, 222), gap=5.2, width=2)
+    a.line('M91 209 197 151', 3)
+    a.shape('M84 196 98 222 56 232z', width=4.2)
+    a.shape('M70 214 75 227 56 232z', fill=INK, width=2.6)
+    a.shape('M190 138 204 130 218 156 204 164z', fill=INK, width=4.2)
+
+
+def clipboard(a):
+    """Recordatorios: the list on its board, with what is done ticked off."""
+    a.hatch(rect(46, 52, 164, 214, 10), (46, 52, 210, 266), gap=7)
+    a.shape(rect(60, 68, 136, 200, 3))
+    # the clip
+    a.shape(circle(128, 46, 12), width=4.2)
+    a.shape(circle(128, 46, 4), fill=INK, width=2)
+    a.hatch('M90 80V64c0-8 6-12 14-12h48c8 0 14 4 14 12v16z', (90, 52, 166, 80), gap=4.4, width=2)
+    a.shape(rect(84, 76, 88, 12, 4), width=4.2)
+    for y in (108, 150, 192):
+        a.shape(rect(76, y, 26, 26, 4), width=4.2)
+        a.line(f'M116 {y + 8}H178M116 {y + 20}H158', 3.4)
+    for y in (108, 150):
+        a.line(f'M80 {y + 12} 90 {y + 22} 112 {y - 4}', 9)
+
+
+def weathercock(a):
+    """Tiempo: the cock on the roof, which turns to say where the wind comes from."""
+    # the ridge of the roof and its finial
+    a.hatch('M52 266 128 214 204 266z', (52, 214, 204, 266), gap=5.2, width=2)
+    a.shape(circle(128, 210, 13), width=4.2)
+    a.rod('M128 204V112', width=10)
+    # the four winds
+    a.rod('M68 180H188', width=8)
+    for x in (62, 194):
+        a.shape(circle(x, 180, 9), fill=INK, width=3)
+    a.shape(circle(128, 162, 9), width=4.2)
+    # the arrow that the wind pushes round
+    a.rod('M54 130H196', width=9)
+    a.shape('M30 130 62 112 56 130 62 148z', fill=INK, width=4.2)
+    a.hatch('M186 130 200 110H226L212 130 226 150H200z', (186, 110, 226, 150), gap=4.4, width=2)
+    # the cock: tail, body, head, comb, wattle and beak
+    a.hatch('M140 82c6-30 28-52 58-48-14 4-20 10-20 16 12-6 24-2 26 6-14-2-22 4-24 10 10 0 18 6 18 14'
+            '-16-6-30 6-52 14z', (140, 34, 204, 96), gap=4.4, width=2, width_outline=4.2)
+    a.shape('M80 58c12-4 22 4 24 16 2 8 8 12 22 10 14-2 24-10 32-4 4 24-16 40-40 40-28 0-42-18-40-38'
+            ' 0-6-2-10-6-12z')
+    a.shape('M76 60c-2-10 4-14 10-10-1-10 12-12 13-2 7-4 12 4 4 12z', fill=INK, width=3)
+    a.shape('M74 62 58 70 76 74z', fill=INK, width=3)
+    a.shape('M80 76c-2 10 2 16 7 14 4-3 2-10-1-14z', fill=INK, width=2.6)
+    a.shape(circle(86, 65, 2.6), fill=INK, width=2)
+    a.line('M108 96c10 12 26 12 36 2M114 90c8 6 18 6 26 0', 3)
+    a.line('M118 120v10M134 120v10', 5)
+
+
 # name: (colour at the top, colour at the bottom, object)
 ICONS_DEF = {
     'os.nodalix.Archivador': ('#1FAED2', '#0A7C9B', cabinet),
@@ -368,6 +489,11 @@ ICONS_DEF = {
     'os.nodalix.Calculator': ('#F0655C', '#C43530', abacus),
     'os.nodalix.Editor': ('#DF5A9C', '#AC2C6E', inkwell),
     'os.nodalix.Screenshot': ('#93A344', '#616F24', camera),
+    'os.nodalix.Calendar': ('#EE7C4B', '#B9461C', calendar),
+    'os.nodalix.Maps': ('#CBA063', '#936A2E', globe),
+    'os.nodalix.Notes': ('#F5C73A', '#C99500', notebook),
+    'os.nodalix.Reminders': ('#6472EA', '#3540B2', clipboard),
+    'os.nodalix.Weather': ('#66C1F2', '#2886C6', weathercock),
     # Brújula and Buzón are system apps on Nodalix; their portraits are for other systems.
     'dev.danielmiguelt.Brujula': ('#55DA96', '#19A662', compass),
     'dev.danielmiguelt.Buzon': ('#F76558', '#C9271D', postbox),
