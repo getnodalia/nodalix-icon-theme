@@ -1,12 +1,16 @@
 #!/usr/bin/env python3
-"""Draw the icons of the Nodalix system apps: Archivador, Ajustes, Monitor and Tienda.
+"""Draw the icons of the Nodalix system apps.
 
 The Nodalia apps carry the black and white portrait of a historical figure on
 the app's colour. The system apps belong to the same family and carry an
-object instead of a person: a filing cabinet, a centrifugal governor, a
-pressure gauge and a shop scale, drawn like an engraving (ink outline, paper
-fill, hatched shade) and rising from the bottom edge of the tile like the
-busts do.
+object instead of a person, drawn like an engraving (ink outline, paper fill,
+hatched shade) and rising from the bottom edge of the tile like the busts do:
+
+  Archivador  a filing cabinet         Terminal    a telegraph key
+  Ajustes     a centrifugal governor   Vista       a magnifying glass on a print
+  Monitor     a pressure gauge         Calculator  an abacus
+  Tienda      a shop scale             Editor      a quill in its inkwell
+                                       Screenshot  a folding camera
 
 Every icon sits in the Colloid application grid (a 224 px tile in a 256 px
 canvas, 51.5 px corner radius, a one-piece shadow strip below). The drawings
@@ -16,7 +20,7 @@ draws them the same way.
 
 Usage: nodalix-system-icons.py [ICON-NAME ...]
 
-Without arguments it writes the four icons into src/apps/scalable/. Needs
+Without arguments it writes all of them into src/apps/scalable/. Needs
 only the Python standard library.
 """
 import math
@@ -193,12 +197,122 @@ def scale(a):
                 light=f'M{pan - 33} 156H{pan + 14}a27 15 0 0 1-40 5z')
 
 
+def telegraph(a):
+    """Terminal: a telegraph key, the first way of typing an order into a wire."""
+    # the wooden block and its brass plate
+    a.hatch('M34 214 58 196H222L204 214z', (34, 196, 222, 214), gap=7)
+    a.hatch('M204 214 222 196V250L204 268z', (204, 196, 222, 268), gap=4.4, width=2)
+    a.shape(rect(34, 214, 170, 52))
+    a.line('M44 232H194M44 246H160', 1.6, opacity=.5)
+    # the two posts of the pivot and the contact under the knob
+    a.shape(rect(120, 162, 18, 40, 3), width=4.2)
+    a.shape(rect(62, 184, 24, 18, 3), width=4.2)
+    a.shape(rect(176, 184, 20, 18, 3), width=4.2)
+    # the lever, seen from the side, and its spring
+    a.hatch('M44 158 206 146 210 166 48 178z', (44, 146, 210, 178), gap=5.2, width=2)
+    a.line('M168 170l12 4-12 5 12 4', 3)
+    a.shape(circle(129, 163, 11), width=4.2)
+    a.shape(circle(129, 163, 3.5), fill=INK, width=2)
+    # the knob the finger presses
+    a.shape(rect(65, 134, 16, 30), width=4.2)
+    a.shape('M44 134c0-22 13-30 29-30s29 8 29 30c-19 7-39 7-58 0z', fill=INK, width=OUTLINE)
+    a.line('M56 122c3-7 9-10 17-10', 3.4, PAPER)
+    # the screw that sets the travel
+    a.shape(rect(180, 122, 12, 30), width=3.8)
+    a.shape(rect(172, 112, 28, 12, 4), width=3.8)
+
+
+def loupe(a):
+    """Vista: a magnifying glass held over a print of a landscape."""
+    a.shape(rect(46, 56, 138, 168, 4))
+    a.shape(rect(58, 68, 114, 112), width=3.4)
+    a.shape(circle(139, 98, 12), width=3.4)
+    a.hatch('M58 180 98 118 124 156 140 136 172 180z', (58, 118, 172, 180), gap=5.2, width_outline=3.4)
+    a.line('M62 196h80M62 208h54', 2.8)
+    # the handle, under the rim so that it reads as joined to it
+    a.hatch('M180 196 198 178 250 230 232 248z', (180, 178, 250, 248), gap=4.4, width=2, rising=False)
+    a.shape('M170 180 182 168 200 186 188 198z', fill=INK, width=4.2)
+    a.hatch(circle(143, 143, 53), (90, 90, 196, 196), gap=4.4, width=2)
+    a.shape(circle(143, 143, 39), width=4.2)
+    # what the glass shows, larger: the two hills
+    a.hatch('M108 161 134 122 148 143 157 132 178 160a39 39 0 0 1-70 1z', (108, 122, 178, 184), gap=6,
+            width_outline=3.4)
+    a.line('M117 127a32 32 0 0 1 22-15', 4.4)
+
+
+def abacus(a):
+    """Calculator: an abacus."""
+    a.hatch('M46 60 60 48H222L208 60z', (46, 48, 222, 60), gap=6)
+    a.hatch('M208 60 222 48V252L208 264z', (208, 48, 222, 264), gap=4.4, width=2)
+    a.shape(rect(46, 60, 162, 204, 4))
+    a.shape(rect(62, 76, 130, 190), width=3.8)
+    for y in (100, 140, 170, 200, 230):
+        a.line(f'M62 {y}H192', 3)
+    a.shape(rect(62, 114, 130, 11), width=3.8)
+    # the beads: one kind for counting on (ink), one for the rest (paper)
+    rows = {100: ((74, 1), (158, 0), (180, 0)),
+            140: ((74, 0), (96, 0), (118, 0), (180, 1)),
+            170: ((74, 0), (96, 0), (158, 1), (180, 1)),
+            200: ((74, 0), (136, 1), (158, 1), (180, 1)),
+            230: ((74, 0), (96, 0), (118, 0), (140, 0))}
+    for y, beads in rows.items():
+        for x, dark in beads:
+            a.shape(f'M{x - 10} {y}q2-13 10-13t10 13q-2 13-10 13t-10-13z', fill=INK if dark else PAPER,
+                    width=3)
+
+
+def inkwell(a):
+    """Editor: a quill standing in its inkwell."""
+    # the feather
+    feather = ('M122 176C118 118 140 62 214 36C212 56 204 66 192 72L206 74C198 92 184 100 170 104'
+               'L184 108C170 130 150 142 134 146z')
+    a.hatch(feather, (118, 36, 214, 176), gap=6.4, width=1.8, rising=False)
+    a.line('M118 196C122 140 150 82 208 42', 5)
+    a.line('M118 196C122 140 150 82 208 42', 1.8, PAPER)
+    # the neck and the body of the glass
+    a.shape(rect(92, 172, 52, 22, 4))
+    a.shape(rect(100, 190, 36, 14), width=4.2)
+    a.hatch('M70 214c0-10 8-14 20-14h56c12 0 20 4 20 14l8 52H62z', (62, 200, 174, 266), gap=4.4, width=2,
+            light='M80 214c2-5 6-6 12-6h14l-4 58H74z')
+    a.shape(rect(96, 222, 50, 26, 3), width=3.4)
+    a.line('M104 231h34M104 239h24', 2.8)
+
+
+def camera(a):
+    """Screenshot: a folding camera with its bellows."""
+    # the stand
+    a.shape(rect(117, 208, 22, 58), width=4.2)
+    a.shape(rect(62, 196, 140, 14, 3))
+    # the back frame, the bellows and the lens board
+    a.hatch(rect(178, 70, 24, 128, 3), (178, 70, 202, 198), gap=4.4, width=2)
+    a.shape('M108 90 178 78V194L108 184z', width=4.2)
+    for i, x in enumerate((122, 136, 150, 164)):
+        top, bottom = 90 - (x - 108) * 12 / 70, 184 + (x - 108) * 10 / 70
+        a.line(f'M{x} {n(top)}L{x - 6} {n((top + bottom) / 2)}L{x} {n(bottom)}', 3)
+    a.hatch('M122 87.6 136 85.2 130 138 136 188 122 186 116 138z', (116, 85, 136, 188), gap=5, width=1.8,
+            width_outline=0)
+    a.hatch('M150 82.8 164 80.4 158 138 164 192 150 190 144 138z', (144, 80, 164, 192), gap=5, width=1.8,
+            width_outline=0)
+    a.shape(rect(60, 80, 48, 116, 4))
+    a.hatch(circle(84, 132, 34), (50, 98, 118, 166), gap=4.4, width=2)
+    a.shape(circle(84, 132, 23), width=3.8)
+    a.shape(circle(84, 132, 13), fill=INK, width=2.6)
+    a.shape(circle(79, 127, 4), width=0)
+    # the shutter release
+    a.shape(rect(186, 56, 14, 14, 3), fill=INK, width=3)
+
+
 # name: (colour at the top, colour at the bottom, object)
 ICONS_DEF = {
     'os.nodalix.Archivador': ('#1FAED2', '#0A7C9B', cabinet),
     'os.nodalix.Settings': ('#8468F2', '#5636CC', governor),
     'os.nodalix.Monitor': ('#16B598', '#0A826C', gauge),
     'os.nodalix.Store': ('#F7A224', '#D97400', scale),
+    'os.nodalix.Terminal': ('#5A6478', '#2A3040', telegraph),
+    'os.nodalix.Vista': ('#3D8CF5', '#1A5CC4', loupe),
+    'os.nodalix.Calculator': ('#F0655C', '#C43530', abacus),
+    'os.nodalix.Editor': ('#DF5A9C', '#AC2C6E', inkwell),
+    'os.nodalix.Screenshot': ('#93A344', '#616F24', camera),
 }
 
 
