@@ -56,13 +56,12 @@ Craft Launcher, SolidCraft y Audacity 4 portable usan el fondo de baldosa de Col
 
 ## Aplicaciones Nodalia
 
-Cada app Nodalia lleva el retrato de una figura histórica en blanco y negro sobre su color. Aquí se ajustan a la retícula de Colloid: baldosa de 224 px dentro del lienzo de 256 (16 px de margen), radio de 51,5 px y la misma sombra suave, medidas sobre los propios iconos de Colloid. Son apps propias, separadas de las Craft: los iconos `ai.storyteller.*` e `io.tangencylabs.solidcraft` siguen siendo los de las Craft, y el de cada app Nodalia va con su propio nombre, `dev.danielmiguelt.<App>`, que es el `Icon=` de su `.desktop`. El ID de la app sigue siendo el Craft, salvo en Vinilo, Vortia y Brújula, así que en Flatpak, que solo exporta iconos con el nombre del ID, se ve el icono Craft.
+Cada app Nodalia lleva el retrato de una figura histórica en blanco y negro sobre su color. Aquí se ajustan a la retícula de Colloid: baldosa de 224 px dentro del lienzo de 256 (16 px de margen), radio de 51,5 px y la misma sombra suave, medidas sobre los propios iconos de Colloid. Son apps propias, separadas de las Craft: los iconos `ai.storyteller.*` e `io.tangencylabs.solidcraft` siguen siendo los de las Craft, y el de cada app Nodalia va con su propio nombre, `dev.danielmiguelt.<App>`, que es el `Icon=` de su `.desktop`. El ID de la app sigue siendo el Craft, salvo en Vinilo y Vortia, así que en Flatpak, que solo exporta iconos con el nombre del ID, se ve el icono Craft. Brújula y Buzón son apps del sistema en Nodalix y aquí llevan un objeto (ver más abajo); su retrato es para los demás sistemas y viaja con cada app.
 
 | Aplicación | Archivo | Alias |
 | --- | --- | --- |
 | Ágora | `dev.danielmiguelt.Agora.svg` | `agora` |
 | Ánima | `dev.danielmiguelt.Anima.svg` | `anima` |
-| Brújula | `org.gnome.Epiphany.svg` | `brujula` |
 | Celdas | `dev.danielmiguelt.Celdas.svg` | `celdas` |
 | Forja | `dev.danielmiguelt.Forja.svg` | `forja` |
 | Lámina | `dev.danielmiguelt.Lamina.svg` | `lamina` |
@@ -104,6 +103,8 @@ El segundo argumento es el `Icon=` del `.desktop`; escribe `src/apps/scalable/<n
 | Calculadora | `os.nodalix.Calculator.svg` | — |
 | Editor de texto | `os.nodalix.Editor.svg` | — |
 | Capturas | `os.nodalix.Screenshot.svg` | — |
+| Brújula | `dev.danielmiguelt.Brujula.svg` | `brujula`, `org.gnome.Epiphany` |
+| Buzón | `dev.danielmiguelt.Buzon.svg` | — |
 
 Las apps Nodalia llevan el retrato de una persona; las apps del sistema son de la misma familia y llevan un **objeto**: dibujado como un grabado (contorno de tinta, relleno de papel y sombra rayada), en blanco y negro sobre el color de la app y saliendo del borde inferior de la baldosa, igual que los bustos. Son los iconos que usan los `.desktop` de las apps propias de Nodalix; los de GNOME System Monitor y GNOME Settings no cambian.
 
@@ -116,6 +117,8 @@ Las apps Nodalia llevan el retrato de una persona; las apps del sistema son de l
 - **Calculadora:** un ábaco sobre rojo coral (`#F0655C` a `#C43530`).
 - **Editor de texto:** una pluma en su tintero, sobre rosa (`#DF5A9C` a `#AC2C6E`).
 - **Capturas:** una cámara de fuelle, sobre verde oliva (`#93A344` a `#616F24`).
+- **Brújula:** un compás de barco colgado de su horquilla, sobre el verde de la app (`#55DA96` a `#19A662`).
+- **Buzón:** un buzón de columna con una carta entrando, sobre el rojo de la app (`#F76558` a `#C9271D`).
 
 Los dibuja `tools/nodalix-system-icons.py`, que solo necesita Python: sin argumentos regenera todos y con uno o varios nombres, solo esos. Un icono no se retoca a mano; se cambia el dibujo en el script y se regenera. Los dibujos son originales y vectoriales, sobre la retícula de Colloid (baldosa de 224 px en el lienzo de 256, radio de 51,5 px y una franja de sombra de una sola pieza). Usan solo trazados, recortes y un degradado de dos tonos: sin filtros, patrones, fuentes ni imágenes incrustadas, para que cualquier renderizador de SVG los pinte igual. El rayado son líneas reales recortadas a su forma, y la sombra del objeto es el propio objeto en negro, dos veces y desplazado.
 

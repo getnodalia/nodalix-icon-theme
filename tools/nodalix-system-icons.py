@@ -10,7 +10,10 @@ hatched shade) and rising from the bottom edge of the tile like the busts do:
   Ajustes     a centrifugal governor   Vista       a magnifying glass on a print
   Monitor     a pressure gauge         Calculator  an abacus
   Tienda      a shop scale             Editor      a quill in its inkwell
-                                       Screenshot  a folding camera
+  Brújula     a ship's compass         Screenshot  a folding camera
+  Buzón       a pillar box
+
+Brújula and Buzón keep their portraits on other systems.
 
 Every icon sits in the Colloid application grid (a 224 px tile in a 256 px
 canvas, 51.5 px corner radius, a one-piece shadow strip below). The drawings
@@ -302,6 +305,58 @@ def camera(a):
     a.shape(rect(186, 56, 14, 14, 3), fill=INK, width=3)
 
 
+def compass(a):
+    """Brújula: a ship's compass, hung in its yoke so that it stays level."""
+    cx, cy = 128, 118
+    # the pedestal and the yoke that holds the case by two pivots
+    a.shape(rect(115, 208, 26, 58), width=4.2)
+    a.shape(rect(92, 232, 72, 34, 4))
+    a.hatch(f'M30 {cy}a98 98 0 0 0 196 0h-13a85 85 0 0 1-170 0z', (30, cy, 226, cy + 98), gap=4.4, width=2)
+    for x in (37, 219):
+        a.shape(circle(x, cy, 10), fill=INK, width=3)
+    # the case and its card
+    a.hatch(circle(cx, cy, 78), (cx - 78, cy - 78, cx + 78, cy + 78), gap=4.4, width=2)
+    a.shape(circle(cx, cy, 64), width=3.8)
+
+    def at(radius, degrees):
+        t = math.radians(degrees)
+        return f'{n(cx + radius * math.sin(t))} {n(cy - radius * math.cos(t))}'
+
+    for i in range(16):
+        if i % 4:
+            a.line(f'M{at(56, i * 22.5)}L{at(63, i * 22.5)}', 2.8)
+    # the rose: each point lit on one side and in ink on the other
+    for bearings, length, waist in (((45, 135, 225, 315), 40, 13), ((0, 90, 180, 270), 58, 16)):
+        for b in bearings:
+            a.shape(f'M{cx} {cy}L{at(waist, b - 45)}L{at(length, b)}z', width=2.6)
+            a.shape(f'M{cx} {cy}L{at(length, b)}L{at(waist, b + 45)}z', fill=INK, width=2.6)
+    a.shape(circle(cx, cy, 6), width=3.4)
+
+
+def postbox(a):
+    """Buzón: a pillar box with a letter going into it."""
+    # the plinth
+    a.shape(rect(64, 230, 128, 36, 3))
+    a.line('M74 242h108', 1.6, opacity=.5)
+    # the body, lit from the left
+    a.hatch(rect(76, 90, 104, 142), (76, 90, 180, 232), gap=4.4, width=2, light=rect(89, 90, 46, 142))
+    # the cap: a finial, the dome and its rim
+    a.shape(circle(128, 37, 9), width=4.2)
+    a.shape(rect(122, 44, 12, 10), width=3.4)
+    a.hatch('M70 80C70 38 186 38 186 80z', (70, 48, 186, 80), gap=4.4, width=2,
+            light='M84 76c5-14 19-21 38-22-12 5-20 12-21 22z')
+    a.shape(rect(64, 78, 128, 18, 4))
+    # the slot, and the letter half way in
+    a.shape(rect(88, 134, 80, 12, 4), fill=INK, width=3)
+    a.shape('M100 139 92 107 150 99 156 139z', width=4.2)
+    a.line('M92 107 125 124 150 99', 3.4)
+    a.line('M100 139h56', OUTLINE)
+    # the plate with the collection times
+    a.shape(rect(100, 158, 56, 46, 4), width=3.8)
+    a.line('M110 171h36M110 181h36M110 191h22', 3)
+    a.shape(circle(128, 218, 6), fill=INK, width=2)
+
+
 # name: (colour at the top, colour at the bottom, object)
 ICONS_DEF = {
     'os.nodalix.Archivador': ('#1FAED2', '#0A7C9B', cabinet),
@@ -313,6 +368,9 @@ ICONS_DEF = {
     'os.nodalix.Calculator': ('#F0655C', '#C43530', abacus),
     'os.nodalix.Editor': ('#DF5A9C', '#AC2C6E', inkwell),
     'os.nodalix.Screenshot': ('#93A344', '#616F24', camera),
+    # Brújula and Buzón are system apps on Nodalix; their portraits are for other systems.
+    'dev.danielmiguelt.Brujula': ('#55DA96', '#19A662', compass),
+    'dev.danielmiguelt.Buzon': ('#F76558', '#C9271D', postbox),
 }
 
 
@@ -346,7 +404,12 @@ def main():
         if name not in ICONS_DEF:
             sys.exit(f'{name}: not defined in this script')
         top, bottom, draw = ICONS_DEF[name]
-        (ICONS / f'{name}.svg').write_text(svg(top, bottom, draw), encoding='utf-8')
+        target = ICONS / f'{name}.svg'
+        # A name that was an alias of a generic Colloid icon gets its own file; writing through
+        # the link would repaint the generic one.
+        if target.is_symlink():
+            target.unlink()
+        target.write_text(svg(top, bottom, draw), encoding='utf-8')
         print(f'wrote {name}.svg')
 
 
