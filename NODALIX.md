@@ -56,18 +56,26 @@ Craft Launcher, SolidCraft y Audacity 4 portable usan el fondo de baldosa de Col
 
 ## Aplicaciones Nodalia
 
-Cada app Nodalia lleva el retrato de una figura histórica en blanco y negro sobre su color. Aquí se ajustan a la retícula de Colloid: baldosa de 224 px dentro del lienzo de 256 (16 px de margen), radio de 51,5 px y la misma sombra suave, medidas sobre los propios iconos de Colloid. Son apps propias, separadas de las Craft: los iconos `ai.storyteller.*` e `io.tangencylabs.solidcraft` siguen siendo los de las Craft, y el de cada app Nodalia va con su propio nombre, `dev.danielmiguelt.<App>`, que es el `Icon=` de su `.desktop`. El ID de la app sigue siendo el Craft, salvo en Vinilo y Vortia, así que en Flatpak, que solo exporta iconos con el nombre del ID, se ve el icono Craft. Brújula y Buzón son apps del sistema en Nodalix y aquí llevan un objeto (ver más abajo); su retrato es para los demás sistemas y viaja con cada app.
+Cada app Nodalia lleva la figura histórica de su oficio, dibujada en planos de tono sobre algo que hace la app; el color y el fondo dicen de qué suite es. Van en la retícula de Colloid: baldosa de 224 px dentro del lienzo de 256 (16 px de margen), radio de 51,5 px y la misma sombra suave. Son apps propias, separadas de las Craft: los iconos `ai.storyteller.*` e `io.tangencylabs.solidcraft` siguen siendo los de las Craft, y el de cada app Nodalia va con su propio nombre, `dev.danielmiguelt.<App>`, que es el `Icon=` de su `.desktop`.
+
+Tres apps se instalan con Nodalix y aquí no llevan su retrato, que es para los demás sistemas y viaja con cada app: Vinilo enlaza al icono de música de Colloid (`gnome-music.svg`), y Brújula y Buzón llevan un objeto (ver más abajo).
 
 | Aplicación | Archivo | Alias |
 | --- | --- | --- |
+| Ábaco | `dev.danielmiguelt.Abaco.svg` | `abaco` |
 | Ágora | `dev.danielmiguelt.Agora.svg` | `agora` |
 | Ánima | `dev.danielmiguelt.Anima.svg` | `anima` |
 | Celdas | `dev.danielmiguelt.Celdas.svg` | `celdas` |
+| Circuito | `dev.danielmiguelt.Circuito.svg` | `circuito` |
+| Código | `dev.danielmiguelt.Codigo.svg` | `codigo` |
 | Forja | `dev.danielmiguelt.Forja.svg` | `forja` |
+| Hito | `dev.danielmiguelt.Hito.svg` | `hito` |
 | Lámina | `dev.danielmiguelt.Lamina.svg` | `lamina` |
 | Letra | `dev.danielmiguelt.Letra.svg` | `letra` |
 | Lienzo | `dev.danielmiguelt.Lienzo.svg` | `lienzo` |
+| Lumbre | `dev.danielmiguelt.Lumbre.svg` | `lumbre` |
 | Luz | `dev.danielmiguelt.Luz.svg` | `luz` |
+| Orbe | `dev.danielmiguelt.Orbe.svg` | `orbe` |
 | Papel | `dev.danielmiguelt.Papel.svg` | `papel` |
 | Pliego | `dev.danielmiguelt.Pliego.svg` | `pliego` |
 | Pluma | `dev.danielmiguelt.Pluma.svg` | `pluma` |
@@ -75,20 +83,11 @@ Cada app Nodalia lleva el retrato de una figura histórica en blanco y negro sob
 | Toma | `dev.danielmiguelt.Toma.svg` | `toma` |
 | Torno | `dev.danielmiguelt.Torno.svg` | `torno` |
 | Trama | `dev.danielmiguelt.Trama.svg` | `trama` |
-| Vinilo | `dev.danielmiguelt.Vinilo.svg` | `vinilo` |
-| Vortia | `vortia.svg` | |
+| Vortia | `dev.danielmiguelt.Vortia.svg` | `vortia` |
 
-Ánima lleva el retrato de Émile Cohl, autor de *Fantasmagorie* (1908), el primer dibujo animado, y Trama el de Joseph Marie Jacquard, sacado de un grabado de 1878. Los dos vienen ya en la retícula de Colloid desde su repositorio (`assets/app-icon/hicolor/scalable/apps/dev.danielmiguelt.Anima.svg` en getnodalia/anima y `assets/app-icon/trama-linux.svg` en getnodalia/trama), así que se copian tal cual. Ágora lleva el retrato de Sócrates, que conversaba en el ágora de Atenas, generado con `tools/nodalia-app-icon.py` desde `assets/icons/hicolor/1024x1024/apps/dev.danielmiguelt.Agora.png` de getnodalia/agora.
+Son dibujos vectoriales sin imágenes incrustadas ni filtros. Los hace `tools/app-icon` de [nodalia-design](https://github.com/getnodalia/nodalia-design), donde `docs/iconography.md` dice quién es cada figura, y se copian aquí tal cual desde `brand/app-icons/linux-theme/` de [foundation](https://github.com/getnodalia/foundation). El retrato de partida es de dominio público y su fuente está en el registro de atribución de cada app.
 
-Para regenerar uno cuando cambie el retrato de la app:
-
-```sh
-tools/nodalia-app-icon.py ../vinilo/data/icons/source/dev.danielmiguelt.Vinilo.png \
-  dev.danielmiguelt.Vinilo \
-  --comment "Vinilo app icon: portrait of Ludwig van Beethoven (Nodalia icon family), fitted to the Colloid tile."
-```
-
-El segundo argumento es el `Icon=` del `.desktop`; escribe `src/apps/scalable/<nombre>.svg`. Acepta el retrato a sangre (el `*-1024.png` de la app) o una baldosa con su propio margen, que recorta antes. Solo necesita Pillow.
+`tools/nodalia-app-icon.py` queda para ajustar a la retícula un icono que solo exista como imagen: el primer argumento es la imagen, el segundo el `Icon=` del `.desktop`, y escribe `src/apps/scalable/<nombre>.svg`. Solo necesita Pillow.
 
 ## Aplicaciones de Nodalix
 
@@ -111,7 +110,7 @@ El segundo argumento es el `Icon=` del `.desktop`; escribe `src/apps/scalable/<n
 | Brújula | `dev.danielmiguelt.Brujula.svg` | `brujula`, `org.gnome.Epiphany` |
 | Buzón | `dev.danielmiguelt.Buzon.svg` | — |
 
-Las apps Nodalia llevan el retrato de una persona; las apps del sistema son de la misma familia y llevan un **objeto**: dibujado como un grabado (contorno de tinta, relleno de papel y sombra rayada), en blanco y negro sobre el color de la app y saliendo del borde inferior de la baldosa, igual que los bustos. Son los iconos que usan los `.desktop` de las apps propias de Nodalix; los de GNOME System Monitor y GNOME Settings no cambian.
+Las apps Nodalia llevan el retrato de una persona; las del sistema llevan un **objeto**: dibujado como un grabado (contorno de tinta, relleno de papel y sombra rayada), en blanco y negro sobre el color de la app y saliendo del borde inferior de la baldosa. Son los iconos que usan los `.desktop` de las apps propias de Nodalix; los de GNOME System Monitor y GNOME Settings no cambian.
 
 - **Archivador:** un archivador de tres cajones sobre turquesa (`#1FAED2` a `#0A7C9B`).
 - **Ajustes:** un regulador centrífugo, el mecanismo que mantiene una máquina en su punto, sobre violeta (`#8468F2` a `#5636CC`).
