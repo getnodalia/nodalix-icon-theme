@@ -40,12 +40,12 @@ def squircle(x=X0, y=Y0, w=S, h=S, r=R):
     """Continuous-corner rounded square: the curvature eases into the straight sides."""
     x2, y2 = x + w, y + h
     e = 1.52866
+
     def p(px, py):
         return f'{px:.2f} {py:.2f}'
-    # one corner, as distances from the two sides that meet there (along, across)
-    k = [(e, 0), (1.08849, 0), (.86840, 0), (.66993, .06549), (.63149, .07491),
-         (.37282, .16906), (.16906, .37282), (.07491, .63149), (.06549, .66993),
-         (0, .86840), (0, 1.08849), (0, e)]
+    # one corner as distances from the two sides that meet there: three cubics with matching tangents
+    k = [(e, 0), (1.08849, 0), (.8684, 0), (.66993, .06549), (.367, .1655), (.1655, .367), (.06549, .66993),
+         (0, .8684), (0, 1.08849), (0, e)]
     corners = [
         lambda a, c: p(x2 - a * r, y + c * r),
         lambda a, c: p(x2 - c * r, y2 - a * r),
@@ -55,8 +55,7 @@ def squircle(x=X0, y=Y0, w=S, h=S, r=R):
     d = ''
     for i, f in enumerate(corners):
         q = [f(a, c) for a, c in k]
-        d += ('M' if i == 0 else 'L') + q[0]
-        d += f'C{q[1]} {q[2]} {q[3]}L{q[4]}C{q[5]} {q[6]} {q[7]}L{q[8]}C{q[9]} {q[10]} {q[11]}'
+        d += ('M' if i == 0 else 'L') + q[0] + f'C{q[1]} {q[2]} {q[3]}C{q[4]} {q[5]} {q[6]}C{q[7]} {q[8]} {q[9]}'
     return d + 'Z'
 
 
@@ -155,7 +154,7 @@ class Icon:
         """A soft shadow without filters: translucent copies of the shape, each a little wider."""
         if not op:
             return
-        layers = [-1.2 + .3 * k for k in range(11)]      # fine steps, so no rings show
+        layers = [-1.2 + .15 * k for k in range(22)]      # fine steps, so no rings show
         widths = {}
         for spread in layers:
             width = round(max(sw + spread * sd, 0) if sw else max(spread * sd, 0), 1)
@@ -164,7 +163,7 @@ class Icon:
             fill = 'none' if sw else color
             stroke = (f' stroke="{color}" stroke-width="{width:.1f}" stroke-linecap="round" stroke-linejoin="round"'
                       if width else '')
-            self.add(f'<g transform="translate(0 {dy})" opacity="{1 - (1 - op / len(layers) * 1.3) ** count:.3f}">'
+            self.add(f'<g transform="translate(0 {dy})" opacity="{1 - (1 - op / len(layers) * 1.3) ** count:.4f}">'
                      f'<path d="{d}" fill="{fill}"{stroke}/></g>')
 
     def svg(self):
