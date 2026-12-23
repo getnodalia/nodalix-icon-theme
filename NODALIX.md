@@ -56,7 +56,7 @@ Craft Launcher, SolidCraft y Audacity 4 portable usan el fondo de baldosa de Col
 
 ## Aplicaciones Nodalia
 
-Cada app Nodalia lleva la figura histórica de su oficio, dibujada en planos de tono sobre algo que hace la app; el color y el fondo dicen de qué suite es. Van en la retícula de Colloid: baldosa de 224 px dentro del lienzo de 256 (16 px de margen), radio de 51,5 px y la misma sombra suave. Son apps propias, separadas de las Craft: los iconos `ai.storyteller.*` e `io.tangencylabs.solidcraft` siguen siendo los de las Craft, y el de cada app Nodalia va con su propio nombre, `dev.danielmiguelt.<App>`, que es el `Icon=` de su `.desktop`.
+Cada app Nodalia lleva la figura histórica de su oficio, dibujada en colores planos sobre un dibujo grande de lo que hace la app; el color y el fondo dicen de qué suite es. Van en la retícula de Colloid: baldosa de 224 px dentro del lienzo de 256 (16 px de margen), radio de 51,5 px y la misma sombra suave. Son apps propias, separadas de las Craft: los iconos `ai.storyteller.*` e `io.tangencylabs.solidcraft` siguen siendo los de las Craft, y el de cada app Nodalia va con su propio nombre, `dev.danielmiguelt.<App>`, que es el `Icon=` de su `.desktop`.
 
 Tres apps se instalan con Nodalix y aquí no llevan su retrato, que es para los demás sistemas y viaja con cada app: Vinilo enlaza al icono de música de Colloid (`gnome-music.svg`), y Brújula y Buzón llevan un objeto (ver más abajo).
 
