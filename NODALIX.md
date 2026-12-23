@@ -58,7 +58,7 @@ Craft Launcher, SolidCraft y Audacity 4 portable usan el fondo de baldosa de Col
 
 Cada app Nodalia lleva la figura histórica de su oficio, dibujada en colores planos sobre un dibujo grande de lo que hace la app; el color y el fondo dicen de qué suite es. Van en la retícula de Colloid: baldosa de 224 px dentro del lienzo de 256 (16 px de margen), radio de 51,5 px y la misma sombra suave. Son apps propias, separadas de las Craft: los iconos `ai.storyteller.*` e `io.tangencylabs.solidcraft` siguen siendo los de las Craft, y el de cada app Nodalia va con su propio nombre, `dev.danielmiguelt.<App>`, que es el `Icon=` de su `.desktop`.
 
-Tres apps se instalan con Nodalix y aquí no llevan su retrato, que es para los demás sistemas y viaja con cada app: Vinilo enlaza al icono de música de Colloid (`gnome-music.svg`), y Brújula y Buzón llevan un objeto (ver más abajo).
+Tres apps se instalan con Nodalix y aquí no llevan su retrato, que es para los demás sistemas y viaja con cada app: Vinilo enlaza al icono de música de Colloid (`gnome-music.svg`), y Brújula y Buzón llevan el icono «Porcelana» de Nodalix (ver más abajo).
 
 | Aplicación | Archivo | Alias |
 | --- | --- | --- |
@@ -109,27 +109,31 @@ Son dibujos vectoriales sin imágenes incrustadas ni filtros. Los hace `tools/ap
 | Tiempo | `os.nodalix.Weather.svg` | — |
 | Brújula | `dev.danielmiguelt.Brujula.svg` | `brujula`, `org.gnome.Epiphany` |
 | Buzón | `dev.danielmiguelt.Buzon.svg` | — |
+| Enlace móvil | `nodalix-phone-link.svg` | — |
+| Logo de Nodalix OS | `nodalix-logo.svg` | — |
 
-Las apps Nodalia llevan el retrato de una persona; las del sistema llevan un **objeto**: dibujado como un grabado (contorno de tinta, relleno de papel y sombra rayada), en blanco y negro sobre el color de la app y saliendo del borde inferior de la baldosa. Son los iconos que usan los `.desktop` de las apps propias de Nodalix; los de GNOME System Monitor y GNOME Settings no cambian.
+El sistema y sus apps predeterminadas comparten el estilo **Porcelana**: la misma baldosa blanca para todas, y el color y el volumen en el objeto, iluminado desde arriba. Son los iconos que usan los `.desktop` de las apps propias de Nodalix; los de GNOME System Monitor y GNOME Settings no cambian.
 
-- **Archivador:** un archivador de tres cajones sobre turquesa (`#1FAED2` a `#0A7C9B`).
-- **Ajustes:** un regulador centrífugo, el mecanismo que mantiene una máquina en su punto, sobre violeta (`#8468F2` a `#5636CC`).
-- **Monitor del sistema:** un manómetro sobre verde (`#16B598` a `#0A826C`).
-- **Nodalix Store:** una balanza de tienda, con género en un plato y una pesa en el otro, sobre naranja (`#F7A224` a `#D97400`). Sustituye al icono de Bazaar (`io.github.kolunmi.Bazaar.svg`), que se mantiene solo para el Bazaar original.
-- **Terminal:** un manipulador de telégrafo, la primera forma de teclear una orden en un cable, sobre gris pizarra (`#5A6478` a `#2A3040`).
-- **Vista previa:** una lupa sobre una lámina con un paisaje, sobre azul (`#3D8CF5` a `#1A5CC4`).
-- **Calculadora:** un ábaco sobre rojo coral (`#F0655C` a `#C43530`).
-- **Editor de texto:** una pluma en su tintero, sobre rosa (`#DF5A9C` a `#AC2C6E`).
-- **Capturas:** una cámara de fuelle, sobre verde oliva (`#93A344` a `#616F24`).
-- **Brújula:** un compás de barco colgado de su horquilla, sobre el verde de la app (`#55DA96` a `#19A662`).
-- **Buzón:** un buzón de columna con una carta entrando, sobre el rojo de la app (`#F76558` a `#C9271D`).
-- **Calendario:** un calendario de taco sobre su peana, sobre teja (`#EE7C4B` a `#B9461C`).
-- **Mapas:** un globo terráqueo de sobremesa en su meridiano, sobre ocre (`#CBA063` a `#936A2E`).
-- **Notas:** un cuaderno con su cinta y un lápiz encima, sobre amarillo (`#F5C73A` a `#C99500`).
-- **Recordatorios:** una lista en su tablilla, con lo hecho marcado, sobre índigo (`#6472EA` a `#3540B2`).
-- **Tiempo:** una veleta de gallo, sobre azul cielo (`#66C1F2` a `#2886C6`).
+- **Logo de Nodalix OS:** la N plegada, en azul y turquesa.
+- **Archivador:** una carpeta azul con un papel.
+- **Ajustes:** un engranaje de acero.
+- **Monitor del sistema:** una pantalla con un pulso verde.
+- **Nodalix Store:** una bolsa violeta, sin letra. El icono de Bazaar (`io.github.kolunmi.Bazaar.svg`) se mantiene solo para el Bazaar original.
+- **Brújula:** una brújula naranja.
+- **Buzón:** un sobre rojo.
+- **Notas:** una libreta de cabecera amarilla.
+- **Calculadora:** una calculadora de bolsillo.
+- **Terminal:** una pantalla con su línea de órdenes.
+- **Vista previa:** una foto y una lupa.
+- **Editor de texto:** una página con líneas y cursor.
+- **Capturas:** una cámara.
+- **Calendario:** un mes con el día marcado.
+- **Mapas:** un mapa plegado con su chincheta.
+- **Recordatorios:** una lista con casillas.
+- **Tiempo:** sol y nube.
+- **Enlace móvil:** un teléfono que envía una tarjeta.
 
-Los dibuja `tools/nodalix-system-icons.py`, que solo necesita Python: sin argumentos regenera todos y con uno o varios nombres, solo esos. Un icono no se retoca a mano; se cambia el dibujo en el script y se regenera. Los dibujos son originales y vectoriales, sobre la retícula de Colloid (baldosa de 224 px en el lienzo de 256, radio de 51,5 px y una franja de sombra de una sola pieza). Usan solo trazados, recortes y un degradado de dos tonos: sin filtros, patrones, fuentes ni imágenes incrustadas, para que cualquier renderizador de SVG los pinte igual. El rayado son líneas reales recortadas a su forma, y la sombra del objeto es el propio objeto en negro, dos veces y desplazado.
+Los dibuja `tools/nodalix-system-icons.py`, que solo necesita Python: sin argumentos regenera todos y con uno o varios nombres, solo esos. Un icono no se retoca a mano; se cambia el dibujo en el script y se regenera. Los dibujos son originales y vectoriales, sobre una baldosa de 224 px con esquinas continuas en un lienzo de 256. Usan solo trazados, recortes y degradados lineales: sin filtros, patrones, fuentes ni imágenes incrustadas, para que cualquier renderizador de SVG los pinte igual. Las sombras suaves son copias translúcidas de la forma, cada una un poco más ancha.
 
 Cada uno es un archivo propio: no son enlaces a `file-manager.svg`, `preferences-system.svg` ni `utilities-system-monitor.svg`, que siguen siendo los iconos genéricos de Colloid con sus muchos alias.
 

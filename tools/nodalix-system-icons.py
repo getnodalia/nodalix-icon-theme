@@ -1,32 +1,31 @@
 #!/usr/bin/env python3
-"""Draw the icons of the Nodalix system apps.
+"""Draw the icons of Nodalix OS and of its default apps («Porcelana»).
 
-The Nodalia apps carry the black and white portrait of a historical figure on
-the app's colour. The system apps belong to the same family and carry an
-object instead of a person, drawn like an engraving (ink outline, paper fill,
-hatched shade) and rising from the bottom edge of the tile like the busts do:
+One white tile for the whole system; the colour and the volume live in the
+object, lit from above:
 
-  Archivador  a filing cabinet         Terminal    a telegraph key
-  Ajustes     a centrifugal governor   Vista       a magnifying glass on a print
-  Monitor     a pressure gauge         Calculator  an abacus
-  Tienda      a shop scale             Editor      a quill in its inkwell
-  Brújula     a ship's compass         Screenshot  a folding camera
-  Buzón       a pillar box          Calendar    a tear-off calendar
-  Maps        a desk globe          Notes       a notebook and pencil
-  Reminders   a list on its board   Weather     a weathercock
+  nodalix-logo  the folded N            Terminal    a screen and its prompt
+  Archivador    a folder                Vista       a photo and a loupe
+  Ajustes       a gear                  Calculator  a pocket calculator
+  Monitor       a screen with a pulse   Editor      a page being written
+  Store         a shopping bag          Screenshot  a camera
+  Brujula       a compass               Calendar    a month with today marked
+  Buzon         an envelope             Maps        a folded map and a pin
+  Notes         a top-bound pad         Reminders   a ticked list
+  Weather       sun and cloud           phone-link  a phone sending a card
 
-Brújula and Buzón keep their portraits on other systems.
+Brujula and Buzon keep their portraits on other systems.
 
-Every icon sits in the Colloid application grid (a 224 px tile in a 256 px
-canvas, 51.5 px corner radius, a one-piece shadow strip below). The drawings
-are original work and pure vectors: paths, clip paths and two gradient stops,
-with no filters, patterns, fonts or embedded images, so every SVG renderer
-draws them the same way.
+Every icon sits in a 224 px tile with continuous corners on a 256 px canvas.
+The drawings are original work and pure vectors: paths, clip paths and linear
+gradients, with no filters, patterns, fonts or embedded images, so every SVG
+renderer draws them the same way. Soft shadows are a few translucent copies of
+the shape, each a little wider than the last.
 
 Usage: nodalix-system-icons.py [ICON-NAME ...]
 
-Without arguments it writes all of them into src/apps/scalable/. Needs
-only the Python standard library.
+Without arguments it writes all of them into src/apps/scalable/. Needs only
+the Python standard library.
 """
 import math
 import sys
@@ -34,510 +33,400 @@ from pathlib import Path
 
 ICONS = Path(__file__).resolve().parent.parent / 'src' / 'apps' / 'scalable'
 
-INK = '#16181D'
-PAPER = '#FBFAF6'
-OUTLINE = 5
-ROUND = 'stroke-linejoin="round" stroke-linecap="round"'
+X0, Y0, S, R = 16, 16, 224, 52
 
 
-def n(value):
-    """A coordinate with at most two decimals and no trailing zeros."""
-    return f'{value:.2f}'.rstrip('0').rstrip('.')
+def squircle(x=X0, y=Y0, w=S, h=S, r=R):
+    """Continuous-corner rounded square: the curvature eases into the straight sides."""
+    x2, y2 = x + w, y + h
+    e = 1.52866
+
+    def p(px, py):
+        return f'{px:.2f} {py:.2f}'
+    # one corner as distances from the two sides that meet there: three cubics with matching tangents
+    k = [(e, 0), (1.08849, 0), (.8684, 0), (.66993, .06549), (.367, .1655), (.1655, .367), (.06549, .66993),
+         (0, .8684), (0, 1.08849), (0, e)]
+    corners = [
+        lambda a, c: p(x2 - a * r, y + c * r),
+        lambda a, c: p(x2 - c * r, y2 - a * r),
+        lambda a, c: p(x + a * r, y2 - c * r),
+        lambda a, c: p(x + c * r, y + a * r),
+    ]
+    d = ''
+    for i, f in enumerate(corners):
+        q = [f(a, c) for a, c in k]
+        d += ('M' if i == 0 else 'L') + q[0] + f'C{q[1]} {q[2]} {q[3]}C{q[4]} {q[5]} {q[6]}C{q[7]} {q[8]} {q[9]}'
+    return d + 'Z'
 
 
-def rect(x, y, w, h, r=0):
-    if not r:
-        return f'M{n(x)} {n(y)}h{n(w)}v{n(h)}h{n(-w)}z'
-    return (f'M{n(x + r)} {n(y)}h{n(w - 2 * r)}a{r} {r} 0 0 1 {r} {r}v{n(h - 2 * r)}a{r} {r} 0 0 1 {-r} {r}'
-            f'h{n(2 * r - w)}a{r} {r} 0 0 1 {-r} {-r}v{n(2 * r - h)}a{r} {r} 0 0 1 {r} {-r}z')
+TILE = squircle()
+
+
+def rrect(x, y, w, h, r):
+    return (f'M{x+r} {y}H{x+w-r}A{r} {r} 0 0 1 {x+w} {y+r}V{y+h-r}A{r} {r} 0 0 1 {x+w-r} {y+h}'
+            f'H{x+r}A{r} {r} 0 0 1 {x} {y+h-r}V{y+r}A{r} {r} 0 0 1 {x+r} {y}Z')
 
 
 def circle(cx, cy, r):
-    return f'M{n(cx - r)} {n(cy)}a{n(r)} {n(r)} 0 1 0 {n(2 * r)} 0a{n(r)} {n(r)} 0 1 0 {n(-2 * r)} 0z'
+    return f'M{cx-r} {cy}A{r} {r} 0 1 0 {cx+r} {cy}A{r} {r} 0 1 0 {cx-r} {cy}Z'
 
 
-class Art:
-    """Collects the shapes of one object.
+def gear(cx=128, cy=128, r_tip=74, r_root=58, n=8, hole=0, round_=7):
+    """Gear with softly rounded teeth."""
+    step = 2 * math.pi / n
+    pts = []
+    for i in range(n):
+        a = i * step - math.pi / 2
+        for da, r in ((-.30, r_root), (-.19, r_tip), (.19, r_tip), (.30, r_root)):
+            t = a + da * step * 1.15
+            pts.append((cx + r * math.cos(t), cy + r * math.sin(t)))
+    d = ''
+    m = len(pts)
+    for i in range(m):
+        p0, p1, p2 = pts[i - 1], pts[i], pts[(i + 1) % m]
 
-    The object is drawn twice: once in black as its own soft shadow (`mono`)
-    and once in ink and paper on top.
-    """
+        def toward(q):
+            dx, dy = q[0] - p1[0], q[1] - p1[1]
+            ln = math.hypot(dx, dy)
+            f = min(round_, ln / 2) / ln
+            return (p1[0] + dx * f, p1[1] + dy * f)
+        s, e = toward(p0), toward(p2)
+        d += ('M' if i == 0 else 'L') + f'{s[0]:.2f} {s[1]:.2f}Q{p1[0]:.2f} {p1[1]:.2f} {e[0]:.2f} {e[1]:.2f}'
+    d += 'Z'
+    if hole:
+        d += circle(cx, cy, hole)
+    return d
 
-    def __init__(self, mono=False):
-        self.mono = mono
+
+# ------------------------------------------------ the Nodalix N, traced from the logo
+N_FRONT = ('M64 111.6V79C64 68 72.5 60 83.5 60C90.5 60 97 63 102.5 68.5L170 138C177 145 182 146.8 186 146.8'
+           'C189 146.8 191.5 145.5 193 143.5V171C193 179.5 185.5 187 175 187C168.5 187 163 184.5 158.5 180'
+           'L99 119.5C93 113 87.5 105.8 81.5 105.8C74 105.8 68 108 64 111.6Z')
+N_BACK_L = ('M64 111.6C68 108 74 105.8 81.5 105.8C87.5 105.8 93 113 99 119.5L103.6 124.2V178'
+            'C103.6 184.5 97.5 187.5 91.5 185C88.5 183.8 85 181.5 82 179.3L71 171C66.5 167.6 64 162.4 64 156.8Z')
+N_BACK_R = ('M153 120.5V73C153 66.8 159.5 64.6 165 67C167 68 168.5 69 170 70L183.5 80C189.5 84.5 193 91.5 193 99'
+            'V143.5C191.5 145.5 189 146.8 186 146.8C182 146.8 177 145 170 138Z')
+
+
+def stops(colors):
+    n = len(colors) - 1
+    out = ''
+    for i, c in enumerate(colors):
+        o = f' stop-opacity="{c[1]}"' if isinstance(c, tuple) else ''
+        col = c[0] if isinstance(c, tuple) else c
+        out += f'<stop offset="{i/max(n,1):.3f}" stop-color="{col}"{o}/>'
+    return out
+
+
+class Icon:
+    def __init__(self):
         self.defs = []
-        self.out = []
+        self.body = []
+        self.n = 0
 
-    def shape(self, d, fill=PAPER, width=OUTLINE):
-        """A closed shape with an ink outline."""
-        if self.mono:
-            fill = '#000'
-        stroke = f' stroke="{"#000" if self.mono else INK}" stroke-width="{n(width)}" {ROUND}' if width else ''
-        self.out.append(f'<path d="{d}" fill="{fill}"{stroke}/>')
+    def _id(self):
+        self.n += 1
+        return f'i{self.n}'
 
-    def line(self, d, width, colour=INK, opacity=1):
-        """An open ink line. Thin detail lines are left out of the shadow."""
-        if self.mono:
-            if width < 3:
-                return
-            colour, opacity = '#000', 1
-        alpha = f' stroke-opacity="{n(opacity)}"' if opacity != 1 else ''
-        self.out.append(f'<path d="{d}" fill="none" stroke="{colour}" stroke-width="{n(width)}"{alpha} {ROUND}/>')
+    def lin(self, colors, x1=0, y1=0, x2=0, y2=1, user=False):
+        i = self._id()
+        u = ' gradientUnits="userSpaceOnUse"' if user else ''
+        self.defs.append(f'<linearGradient id="{i}" x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}"{u}>{stops(colors)}</linearGradient>')
+        return f'url(#{i})'
 
-    def hatch(self, d, box, gap=6.4, width=1.8, rising=True, width_outline=OUTLINE, light=None):
-        """A paper shape shaded with parallel ink lines at 45 degrees.
+    def clip(self, d, rule='nonzero'):
+        i = self._id()
+        self.defs.append(f'<clipPath id="{i}"><path d="{d}" clip-rule="{rule}"/></clipPath>')
+        return f'url(#{i})'
 
-        `box` is (x0, y0, x1, y1) around the shape. `light` is a second path,
-        inside the shape, that stays clear of lines: the lit part of a ball.
-        """
-        if self.mono:
-            self.shape(d, width=width_outline)
+    def add(self, s):
+        self.body.append(s)
+
+    def path(self, d, fill='none', stroke=None, sw=0, op=None, extra=''):
+        a = f' fill="{fill}"'
+        if stroke:
+            a += f' stroke="{stroke}" stroke-width="{sw}" stroke-linecap="round" stroke-linejoin="round"'
+        if op is not None:
+            a += f' opacity="{op}"'
+        self.add(f'<path d="{d}"{a} {extra}/>')
+
+    def shadow(self, d, color='#000', dy=6, sd=5, op=.25, sw=0):
+        """A soft shadow without filters: translucent copies of the shape, each a little wider."""
+        if not op:
             return
-        clip = f'k{len(self.defs)}'
-        self.defs.append(f'<clipPath id="{clip}"><path d="{d}"/></clipPath>')
-        x0, y0, x1, y1 = box
-        step = gap * math.sqrt(2)
-        lines = []
-        if rising:
-            c = x0 + y0
-            while c < x1 + y1:
-                lines.append(f'M{n(c - y1)} {n(y1)}L{n(c - y0)} {n(y0)}')
-                c += step
-        else:
-            c = x0 - y1
-            while c < x1 - y0:
-                lines.append(f'M{n(c + y0)} {n(y0)}L{n(c + y1)} {n(y1)}')
-                c += step
-        cover = f'<path d="{light}" fill="{PAPER}"/>' if light else ''
-        self.out.append(
-            f'<path d="{d}" fill="{PAPER}"/>'
-            f'<g clip-path="url(#{clip})"><path d="{"".join(lines)}" fill="none" stroke="{INK}" stroke-width="{n(width)}"/>{cover}</g>')
-        if width_outline:
-            self.out.append(f'<path d="{d}" fill="none" stroke="{INK}" stroke-width="{n(width_outline)}" {ROUND}/>')
+        layers = [-1.2 + .15 * k for k in range(22)]      # fine steps, so no rings show
+        widths = {}
+        for spread in layers:
+            width = round(max(sw + spread * sd, 0) if sw else max(spread * sd, 0), 1)
+            widths[width] = widths.get(width, 0) + 1
+        for width, count in widths.items():
+            fill = 'none' if sw else color
+            stroke = (f' stroke="{color}" stroke-width="{width:.1f}" stroke-linecap="round" stroke-linejoin="round"'
+                      if width else '')
+            self.add(f'<g transform="translate(0 {dy})" opacity="{1 - (1 - op / len(layers) * 1.3) ** count:.4f}">'
+                     f'<path d="{d}" fill="{fill}"{stroke}/></g>')
 
-    def rod(self, d, width=9):
-        """A round bar: an ink line with a paper core."""
-        self.line(d, width)
-        if not self.mono:
-            self.line(d, width * .36, PAPER)
+    def svg(self):
+        return ('<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">'
+                f'<defs>{"".join(self.defs)}</defs>{"".join(self.body)}</svg>\n')
 
 
-# ---------------------------------------------------------------- the objects
-
-def cabinet(a):
-    """Archivador: a three-drawer filing cabinet, seen a little from its right."""
-    a.hatch('M60 72 86 50H198L172 72z', (60, 50, 198, 72), gap=7, rising=True)
-    a.hatch('M172 72 198 50V262H172z', (172, 50, 198, 262), gap=4.4, width=2, rising=True)
-    a.shape(rect(60, 72, 112, 192))
-    for y in (84, 142, 200):
-        a.shape(rect(70, y, 92, 48, 3), width=3.4)
-        # the shade inside the drawer front
-        a.line(f'M75.5 {y + 42.5}H156.5V{y + 6}', 1.6, opacity=.5)
-        a.shape(rect(100, y + 9, 32, 12, 1.5), width=2.6)
-        a.line(f'M106.5 {y + 15}h19', 1.6)
-        a.shape(f'M103 {y + 29}h26a13 9.5 0 0 1-26 0z', fill=INK, width=2.6)
+INK = '#1B2033'
 
 
-def governor(a):
-    """Ajustes: a centrifugal governor, the device that keeps a machine at its setting."""
-    a.hatch('M92 262 100 216H156L164 262z', (92, 216, 164, 262), gap=6.4)
-    a.shape(rect(88, 203, 80, 14, 3))
-    a.shape(rect(121, 66, 14, 138), width=4.2)
-    a.line('M130.5 72V198', 1.6, opacity=.55)
-    for side in (-1, 1):
-        a.rod(f'M{128 + side * 38} 122 {128 + side * 12} 168', 8)
-    a.hatch(rect(110, 160, 36, 18, 3), (110, 160, 146, 178), gap=5.2, width_outline=4.2)
-    for side in (-1, 1):
-        bx, by = 128 + side * 60, 150
-        a.rod(f'M128 78 {bx} {by}')
-        a.hatch(circle(bx, by, 27), (bx - 27, by - 27, bx + 27, by + 27), gap=4.4, width=2,
-                light=circle(bx - 6, by - 7, 19))
-        a.shape(circle(128 + side * 38, 122, 5), width=3)
-    a.shape(circle(128, 78, 8), width=4.2)
-    a.hatch(circle(128, 56, 10.5), (117, 45, 139, 67), gap=4.4, width=2, width_outline=4.2,
-            light=circle(125.5, 53.5, 5.5))
+def tile():
+    i = Icon()
+    i.add(f'<path d="{TILE}" transform="translate(0 4)" fill="{INK}" opacity=".13"/>')
+    i.path(TILE, i.lin(['#FFFFFF', '#F4F5F8', '#E3E6ED']))
+    return i
 
 
-def gauge(a):
-    """Monitor: a pressure gauge on its pipe."""
-    cx, cy = 128, 122
-    a.hatch(rect(112, 190, 32, 76), (112, 190, 144, 266), gap=6.4)
-    a.shape(rect(101, 196, 54, 14, 3))
-    a.hatch(circle(cx, cy, 76), (cx - 76, cy - 76, cx + 76, cy + 76), gap=4.4, width=2)
-    a.shape(circle(cx, cy, 61), width=3.8)
-
-    def at(radius, degrees):
-        t = math.radians(degrees)
-        return f'{n(cx + radius * math.cos(t))} {n(cy - radius * math.sin(t))}'
-
-    # the scale: an arc of 270 degrees with a mark every 27
-    a.line(f'M{at(52, 225)}A52 52 0 1 1 {at(52, -45)}', 1.8)
-    for i in range(11):
-        major = i % 5 == 0
-        a.line(f'M{at(38 if major else 44, 225 - i * 27)}L{at(52, 225 - i * 27)}', 4.4 if major else 2.8)
-    needle = 58
-    t = math.radians(needle)
-    px, py = 5.5 * math.sin(t), 5.5 * math.cos(t)
-    a.shape(f'M{at(45, needle)}L{n(cx + px)} {n(cy + py)}L{at(-15, needle)}L{n(cx - px)} {n(cy - py)}z', fill=INK, width=2)
-    a.shape(circle(cx, cy, 7), width=3.8)
+def rim(i):
+    i.path(squircle(16.75, 16.75, 222.5, 222.5, 51.6), stroke=i.lin([('#fff', 1), (INK, .05), (INK, .12)]), sw=1.5)
 
 
-def scale(a):
-    """Tienda: a shop scale, goods on one pan and a weight on the other."""
-    a.hatch('M88 262 98 228H158L168 262z', (88, 228, 168, 262), gap=6.4)
-    a.shape(rect(90, 215, 76, 14, 3))
-    a.shape(rect(121, 84, 14, 132), width=4.2)
-    a.line('M130.5 96V210', 1.6, opacity=.55)
-    for hook in (62, 194):
-        a.line(f'M{hook - 27} 156 {hook} 88 {hook + 27} 156', 2.8)
-    a.shape('M56 84q72-14 144 0v8q-72-12-144 0z', width=4.2)
-    a.hatch(circle(128, 76, 11.5), (116, 64, 140, 88), gap=4.4, width=2, width_outline=4.2,
-            light=circle(125.5, 73.5, 6))
-    for x, y in ((50, 146), (74, 146), (62, 129)):
-        a.shape(circle(x, y, 11.5), width=3.4)
-    a.shape('M181 156 185.5 136H202.5L207 156z', fill=INK, width=3.4)
-    a.line(circle(194, 130, 5), 3.4)
-    for pan in (62, 194):
-        a.hatch(f'M{pan - 33} 156H{pan + 33}a33 25 0 0 1-66 0z', (pan - 33, 156, pan + 33, 181), gap=5.2,
-                light=f'M{pan - 33} 156H{pan + 14}a27 15 0 0 1-40 5z')
+def obj(i, d, top, bottom, depth=None, dy=6, shade=None, op=.30):
+    """An object with thickness: soft coloured contact shadow, a darker side and a lit face."""
+    shade = shade or depth or bottom
+    i.shadow(d, shade, dy=dy + 6, sd=8, op=op)
+    if depth:
+        i.path(d, depth, extra=f'transform="translate(0 {dy})"')
+    i.path(d, i.lin([top, bottom]))
+    i.path(d, stroke=i.lin([('#fff', .55), ('#fff', 0), ('#fff', 0)]), sw=1.6)
 
 
-def telegraph(a):
-    """Terminal: a telegraph key, the first way of typing an order into a wire."""
-    # the wooden block and its brass plate
-    a.hatch('M34 214 58 196H222L204 214z', (34, 196, 222, 214), gap=7)
-    a.hatch('M204 214 222 196V250L204 268z', (204, 196, 222, 268), gap=4.4, width=2)
-    a.shape(rect(34, 214, 170, 52))
-    a.line('M44 232H194M44 246H160', 1.6, opacity=.5)
-    # the two posts of the pivot and the contact under the knob
-    a.shape(rect(120, 162, 18, 40, 3), width=4.2)
-    a.shape(rect(62, 184, 24, 18, 3), width=4.2)
-    a.shape(rect(176, 184, 20, 18, 3), width=4.2)
-    # the lever, seen from the side, and its spring
-    a.hatch('M44 158 206 146 210 166 48 178z', (44, 146, 210, 178), gap=5.2, width=2)
-    a.line('M168 170l12 4-12 5 12 4', 3)
-    a.shape(circle(129, 163, 11), width=4.2)
-    a.shape(circle(129, 163, 3.5), fill=INK, width=2)
-    # the knob the finger presses
-    a.shape(rect(65, 134, 16, 30), width=4.2)
-    a.shape('M44 134c0-22 13-30 29-30s29 8 29 30c-19 7-39 7-58 0z', fill=INK, width=OUTLINE)
-    a.line('M56 122c3-7 9-10 17-10', 3.4, PAPER)
-    # the screw that sets the travel
-    a.shape(rect(180, 122, 12, 30), width=3.8)
-    a.shape(rect(172, 112, 28, 12, 4), width=3.8)
+def key(i, d, top, bottom, depth, dy=5):
+    obj(i, d, top, bottom, depth, dy=dy, op=.24)
 
 
-def loupe(a):
-    """Vista: a magnifying glass held over a print of a landscape."""
-    a.shape(rect(46, 56, 138, 168, 4))
-    a.shape(rect(58, 68, 114, 112), width=3.4)
-    a.shape(circle(139, 98, 12), width=3.4)
-    a.hatch('M58 180 98 118 124 156 140 136 172 180z', (58, 118, 172, 180), gap=5.2, width_outline=3.4)
-    a.line('M62 196h80M62 208h54', 2.8)
-    # the handle, under the rim so that it reads as joined to it
-    a.hatch('M180 196 198 178 250 230 232 248z', (180, 178, 250, 248), gap=4.4, width=2, rising=False)
-    a.shape('M170 180 182 168 200 186 188 198z', fill=INK, width=4.2)
-    a.hatch(circle(143, 143, 53), (90, 90, 196, 196), gap=4.4, width=2)
-    a.shape(circle(143, 143, 39), width=4.2)
-    # what the glass shows, larger: the two hills
-    a.hatch('M108 161 134 122 148 143 157 132 178 160a39 39 0 0 1-70 1z', (108, 122, 178, 184), gap=6,
-            width_outline=3.4)
-    a.line('M117 127a32 32 0 0 1 22-15', 4.4)
+def make(name):
+    i = tile()
+    if name == 'nodalix-logo':
+        i.add('<g transform="translate(128 126) scale(1.14) translate(-128.5 -123.5)">')
+        all_ = N_FRONT + N_BACK_L + N_BACK_R
+        i.shadow(all_, '#0B4BC0', dy=11, sd=9, op=.36)
+        for d in (N_BACK_L, N_BACK_R, N_FRONT):
+            i.path(d, '#08368F', extra='transform="translate(0 4.5)"')
+        i.path(N_BACK_L, i.lin(['#0A4FD6', '#1C86E8']))
+        i.path(N_BACK_R, i.lin(['#14B9D6', '#0B72D8']))
+        i.path(N_FRONT, i.lin(['#3BA4FF', '#0B5CEB', '#1AC8D6'], 64, 60, 193, 187, user=True))
+        i.path(N_FRONT, stroke=i.lin([('#fff', .60), ('#fff', 0), ('#fff', 0)]), sw=2)
+        i.add('</g>')
+    elif name == 'os.nodalix.Archivador':
+        back = 'M46 80C46 71 53 64 62 64H100C105 64 110 66 113.5 69.5L120 76C123 79 127 80 131 80H194C203 80 210 87 210 96V176C210 185 203 192 194 192H62C53 192 46 185 46 176Z'
+        obj(i, back, '#2E8FEA', '#1667C9', '#0E4C9C', dy=5)
+        i.path(rrect(62, 90, 132, 80, 9), i.lin(['#FFFFFF', '#E6EDF7']))
+        front = rrect(46, 108, 164, 84, 17)
+        i.shadow(front, '#06306B', dy=-3, sd=5, op=.30)
+        obj(i, front, '#6CC4FF', '#2F93F0', None, dy=0, op=0)
+    elif name == 'os.nodalix.Settings':
+        d = gear(128, 124, 80, 64, 10, 0, 6)
+        obj(i, d, '#B9C0CE', '#6E778C', '#484F62', dy=7)
+        i.path(circle(128, 124, 50), i.lin(['#565E72', '#8D96AA']))
+        i.path(circle(128, 126, 44), i.lin(['#F4F6FA', '#B9C0CE']))
+        for k in range(3):
+            i.add(f'<path d="M128 126V86" stroke="#6E778C" stroke-width="10" transform="rotate({k*120} 128 126)"/>')
+        obj(i, circle(128, 126, 17), '#FFFFFF', '#C4CAD7', '#565E72', dy=3, op=.25)
+        i.path(circle(128, 126, 6), '#565E72')
+    elif name == 'os.nodalix.Monitor':
+        body = rrect(40, 58, 176, 130, 22)
+        obj(i, body, '#E9ECF2', '#BCC3D1', '#8C94A8', dy=7)
+        scr = rrect(52, 70, 152, 106, 12)
+        i.path(scr, i.lin(['#06141A', '#0C2B2C']))
+        c = i.clip(scr)
+        grid = ''.join(f'M{x} 70V176' for x in range(77, 200, 25)) + ''.join(f'M52 {y}H204' for y in (96, 123, 150))
+        wave = 'M52 126H88L102 100L124 156L146 86L162 126H204'
+        area = wave + 'V176H52Z'
+        i.add(f'<g clip-path="{c}"><path d="{grid}" stroke="#7CFFD0" stroke-width="1" opacity=".13"/>'
+              f'<path d="{area}" fill="{i.lin([("#2EE6A0", .35), ("#2EE6A0", 0)])}"/></g>')
+        i.path(wave, stroke='#45F0B0', sw=7)
+        i.path(circle(146, 86, 7), '#EFFFF8')
+        i.add(f'<g clip-path="{c}"><path d="M52 70H204V100C150 112 100 118 52 124Z" fill="#fff" opacity=".07"/></g>')
+    elif name == 'os.nodalix.Store':
+        handle = 'M99 104V86C99 70 112 57 128 57C144 57 157 70 157 86V104'
+        i.path(handle, stroke='#4A2BBA', sw=12)
+        bag = 'M70 86H186C191.500 86 196 90 196.5 95.5L204 176C205 188 196 197 184 197H72C60 197 51 188 52 176L59.5 95.5C60 90 64.5 86 70 86Z'
+        obj(i, bag, '#A483FF', '#6A3DF0', '#4A24C4', dy=6)
+        for x in (99, 157):
+            i.path(circle(x, 106, 7), '#3D1EA8')
+        i.path('M99 106V90M157 106V90', stroke=i.lin(['#FFFFFF', '#D6C8FF'], 0, 86, 0, 108, user=True), sw=11)
+    elif name == 'dev.danielmiguelt.Brujula':
+        obj(i, circle(128, 124, 82), '#FFB44A', '#EE6410', '#B9450A', dy=7)
+        i.path(circle(128, 124, 67), i.lin(['#C9500A', '#F48B2C']))
+        i.path(circle(128, 126, 63), i.lin(['#FFFFFF', '#EEF0F5']))
+        for k in range(12):
+            w = 4.5 if k % 3 == 0 else 2
+            i.add(f'<path d="M128 70V{80 if k % 3 == 0 else 76}" stroke="#8B93A7" stroke-width="{w}" stroke-linecap="round" transform="rotate({k*30} 128 126)"/>')
+        i.add('<g transform="rotate(45 128 126)">')
+        i.shadow('M128 74L146 126L128 178L110 126Z', INK, dy=5, sd=4, op=.28)
+        i.path('M128 74V126H110Z', '#FF6A55')
+        i.path('M128 74L146 126H128Z', '#D92D25')
+        i.path('M128 178V126H110Z', '#CDD2DE')
+        i.path('M128 178L146 126H128Z', '#A6ADBF')
+        i.add('</g>')
+        obj(i, circle(128, 126, 9), '#FFFFFF', '#C4CAD7', None, dy=0, op=0)
+        i.path(circle(128, 126, 3.5), INK)
+    elif name == 'dev.danielmiguelt.Buzon':
+        body = rrect(42, 68, 172, 120, 20)
+        obj(i, body, '#F2463A', '#C81C1C', '#941010', dy=7)
+        i.path('M48 182L108 130M208 182L148 130', stroke='#A31212', sw=3.5, op=.7)
+        flap = 'M44 76C48 71 54 68 62 68H194C202 68 208 71 212 76L140 135C133 141 123 141 116 135Z'
+        i.shadow(flap, '#5C0505', dy=6, sd=5, op=.38)
+        i.path(flap, i.lin(['#FF7A66', '#E52E26']))
+        i.path(flap, stroke=i.lin([('#fff', .5), ('#fff', 0)]), sw=1.6)
+    elif name == 'os.nodalix.Notes':
+        sheet = rrect(58, 46, 140, 162, 18)
+        obj(i, sheet, '#FFFFFF', '#F6F7FA', '#C9CEDA', dy=6, shade=INK, op=.22)
+        i.add(f'<g clip-path="{i.clip(sheet)}"><path d="M58 46H198V86H58Z" fill="{i.lin(["#FFD23F", "#FFB200"])}"/>'
+              '<path d="M58 86H198" stroke="#D99300" stroke-width="2"/></g>')
+        for y, x2 in ((112, 176), (134, 176), (156, 176), (178, 134)):
+            i.path(f'M80 {y}H{x2}', stroke='#C3C9D6', sw=6)
+        for x in (84, 114, 142, 172):
+            i.path(rrect(x - 5, 36, 10, 26, 5), i.lin(['#8A92A6', '#4A5164']))
+    elif name == 'os.nodalix.Calculator':
+        body = rrect(58, 40, 140, 176, 26)
+        obj(i, body, '#4A5164', '#252A39', '#12151F', dy=6, shade=INK)
+        lcd = rrect(72, 54, 112, 40, 10)
+        i.path(lcd, i.lin(['#A9C3B8', '#D3E5DC']))
+        i.path('M140 74H170', stroke='#1F3B30', sw=6)
+        for r, y in enumerate((106, 140, 174)):
+            for c, x in enumerate((72, 111, 150)):
+                d = rrect(x, y, 34, 28, 9)
+                if r == 2 and c == 2:
+                    key(i, d, '#FFB845', '#F08208', '#A95600', 3)
+                else:
+                    key(i, d, '#FFFFFF' if c < 2 else '#8D96AA', '#DDE1EA' if c < 2 else '#687084', '#9097A8' if c < 2 else '#3D4354', 3)
+    elif name == 'os.nodalix.Terminal':
+        body = rrect(40, 56, 176, 136, 24)
+        obj(i, body, '#3A4053', '#141824', '#05070C', dy=7, shade=INK, op=.34)
+        i.path(rrect(50, 66, 156, 116, 15), i.lin(['#10131D', '#1A2030']))
+        i.path('M70 96L96 118L70 140', stroke=i.lin(['#6CF7E0', '#1AA8FF'], 0, 90, 0, 148, user=True), sw=13)
+        i.path('M112 150H158', stroke='#fff', sw=13)
+    elif name == 'os.nodalix.Vista':
+        ph = rrect(46, 56, 134, 136, 14)
+        i.add('<g transform="rotate(-6 113 124)">')
+        obj(i, ph, '#FFFFFF', '#F4F6FA', '#C9CEDA', dy=4, shade=INK, op=.22)
+        pic = rrect(58, 68, 110, 96, 7)
+        i.path(pic, i.lin(['#4DB2FF', '#CBEBFF']))
+        c = i.clip(pic)
+        i.add(f'<g clip-path="{c}"><circle cx="138" cy="94" r="12" fill="#FFD23F"/>'
+              '<path d="M54 164L92 110L118 146L132 128L174 164Z" fill="#1B9C68"/></g>')
+        i.add('</g>')
+        i.shadow('M186 184L212 210', INK, dy=6, sd=5, op=.30, sw=19)
+        i.path('M184 182L208 206', stroke='#3D4354', sw=19)
+        lens = circle(162, 160, 40)
+        i.shadow(lens, INK, dy=7, sd=7, op=.22)
+        i.add(f'<g clip-path="{i.clip(lens)}"><path d="{lens}" fill="#BFE4FF"/>'
+              '<path d="M80 200L130 126L166 176L184 154L220 200Z" fill="#22B57A"/>'
+              '<path d="M122 140C130 122 148 118 160 120" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/></g>')
+        i.path(lens, stroke=i.lin(['#A6ADBF', '#565E72']), sw=11)
+    elif name == 'os.nodalix.Editor':
+        sheet = 'M70 40H148L198 90V196C198 205 191 212 182 212H70C61 212 54 205 54 196V56C54 47 61 40 70 40Z'
+        obj(i, sheet, '#FFFFFF', '#F3F4F8', '#C9CEDA', dy=4, shade=INK, op=.20)
+        i.path('M148 40L198 90H162C154 90 148 84 148 76Z', i.lin(['#D3D8E3', '#EEF0F5']))
+        for y, x, x2, col in ((88, 76, 118, '#C2338B'), (112, 90, 170, '#C3C9D6'), (136, 90, 150, '#3F8CFF'),
+                              (160, 90, 176, '#C3C9D6'), (184, 76, 112, '#C2338B')):
+            i.path(f'M{x} {y}H{x2}', stroke=col, sw=8)
+        i.shadow('M164 122V150', INK, dy=4, sd=3, op=.3, sw=6)
+        i.path('M164 124V148', stroke=INK, sw=5)
+    elif name == 'os.nodalix.Screenshot':
+        body = rrect(40, 76, 176, 116, 26)
+        i.path(rrect(92, 58, 72, 34, 12), i.lin(['#6C7389', '#3D4354']))
+        obj(i, body, '#5A6279', '#2B3041', '#171A27', dy=6, shade=INK)
+        obj(i, circle(128, 134, 47), '#E9ECF2', '#9CA4B8', None, dy=0, op=0)
+        i.path(circle(128, 134, 38), '#1B2033')
+        i.path(circle(128, 134, 27), i.lin(['#7FA2FF', '#2A2F9E', '#10133F'], 0, 0, 1, 1))
+        i.path(circle(117, 123, 8), '#fff', op=.85)
+        i.path(circle(188, 96, 8), '#FF5A4F')
+    elif name == 'os.nodalix.Calendar':
+        sheet = rrect(46, 52, 164, 152, 22)
+        obj(i, sheet, '#FFFFFF', '#F6F7FA', '#C9CEDA', dy=6, shade=INK, op=.22)
+        i.add(f'<g clip-path="{i.clip(sheet)}"><path d="M46 52H210V98H46Z" fill="{i.lin(["#FF6257", "#E0342C"])}"/></g>')
+        for x in (92, 164):
+            i.path(rrect(x - 7, 40, 14, 30, 7), i.lin(['#E9ECF2', '#8D96AA']))
+        for r, y in enumerate((112, 140, 168)):
+            for c, x in enumerate((62, 89, 116, 143, 170)):
+                if (r, c) == (1, 3):
+                    continue
+                i.path(rrect(x, y, 22, 20, 6), '#C9CEDA' if not (r == 2 and c > 2) else '#E3E6ED')
+        d = rrect(139, 134, 32, 30, 10)
+        obj(i, d, '#FF6257', '#D92D25', '#A01810', dy=3)
+    elif name == 'os.nodalix.Maps':
+        l = 'M42 76L99 56V180L42 200Z'
+        m = 'M99 56L157 76V200L99 180Z'
+        r = 'M157 76L214 56V180L157 200Z'
+        whole = 'M42 76L99 56L157 76L214 56V180L157 200L99 180L42 200Z'
+        obj(i, whole, '#FFFFFF', '#F2F4F8', '#BCC3D1', dy=6, shade=INK, op=.24)
+        i.add(f'<g clip-path="{i.clip(whole)}"><path d="{whole}" fill="#DDF2D2"/>'
+              '<path d="M30 160C74 138 98 180 138 150S186 112 230 132" fill="none" stroke="#86C8F5" stroke-width="17"/>'
+              '<path d="M62 40L132 220M30 116L220 92M156 76L196 200" fill="none" stroke="#fff" stroke-width="9"/>'
+              '<path d="M62 40L132 220" fill="none" stroke="#FFC845" stroke-width="5"/>'
+              f'<path d="{m}" fill="{INK}" opacity=".10"/></g>')
+        pin = 'M158 50C180 50 196 66 196 87C196 110 173 130 158 150C143 130 120 110 120 87C120 66 136 50 158 50Z'
+        i.path('M148 152A10 4 0 1 0 168 152A10 4 0 1 0 148 152Z', INK, op=.28)
+        obj(i, pin, '#FF6A55', '#D92018', None, dy=0, shade=INK, op=.25)
+        i.path(circle(158, 87, 14), '#fff')
+    elif name == 'os.nodalix.Reminders':
+        card = rrect(52, 46, 152, 164, 22)
+        obj(i, card, '#FFFFFF', '#F6F7FA', '#C9CEDA', dy=6, shade=INK, op=.22)
+        for k, (y, a, b, d) in enumerate(((84, '#FF7A95', '#E5305C', '#B41C45'), (128, '#FFC04D', '#F58A07', '#B86200'),
+                                          (172, '#6FB0FF', '#2674F0', '#1754B8'))):
+            obj(i, circle(82, y, 14), a, b, d, dy=3, op=.25)
+            if k < 2:
+                i.path(f'M75.5 {y}L80.500 {y+5}L89.500 {y-5}', stroke='#fff', sw=4.5)
+            else:
+                i.path(circle(82, y, 6.5), '#fff')
+            i.path(f'M110 {y}H{[180, 164, 172][k]}', stroke='#C3C9D6', sw=8)
+    elif name == 'os.nodalix.Weather':
+        sun = circle(152, 94, 46)
+        obj(i, sun, '#FFD84A', '#FF9A0A', '#D97700', dy=4, op=.30)
+        cloud = 'M80 192C59 192 43 177 43 158C43 140 57 126 75 125C80 101 100 85 124 85C150 85 171 103 175 128C194 128 209 142 209 160C209 178 194 192 176 192Z'
+        obj(i, cloud, '#8FD0FF', '#3D93EC', '#2169BE', dy=6, op=.30)
+    elif name == 'nodalix-phone-link':
+        phone = rrect(56, 38, 94, 180, 24)
+        obj(i, phone, '#4A5164', '#1F2433', '#0C0F18', dy=5, shade=INK)
+        i.path(rrect(64, 46, 78, 164, 17), i.lin(['#35D6A8', '#067A66']))
+        i.path(rrect(88, 54, 30, 9, 4.5), '#12151F')
+        card = rrect(104, 100, 108, 74, 20)
+        obj(i, card, '#FFFFFF', '#EEF1F6', '#B4BCCB', dy=5, shade=INK, op=.30)
+        i.path('M134 137H180M165 121L182 137L165 153', stroke=i.lin(['#10B48C', '#057A66'], 0, 120, 0, 154, user=True), sw=11)
+    rim(i)
+    return i.svg()
 
 
-def abacus(a):
-    """Calculator: an abacus."""
-    a.hatch('M46 60 60 48H222L208 60z', (46, 48, 222, 60), gap=6)
-    a.hatch('M208 60 222 48V252L208 264z', (208, 48, 222, 264), gap=4.4, width=2)
-    a.shape(rect(46, 60, 162, 204, 4))
-    a.shape(rect(62, 76, 130, 190), width=3.8)
-    for y in (100, 140, 170, 200, 230):
-        a.line(f'M62 {y}H192', 3)
-    a.shape(rect(62, 114, 130, 11), width=3.8)
-    # the beads: one kind for counting on (ink), one for the rest (paper)
-    rows = {100: ((74, 1), (158, 0), (180, 0)),
-            140: ((74, 0), (96, 0), (118, 0), (180, 1)),
-            170: ((74, 0), (96, 0), (158, 1), (180, 1)),
-            200: ((74, 0), (136, 1), (158, 1), (180, 1)),
-            230: ((74, 0), (96, 0), (118, 0), (140, 0))}
-    for y, beads in rows.items():
-        for x, dark in beads:
-            a.shape(f'M{x - 10} {y}q2-13 10-13t10 13q-2 13-10 13t-10-13z', fill=INK if dark else PAPER,
-                    width=3)
+NAMES = (
+    'nodalix-logo',
+    'os.nodalix.Archivador',
+    'os.nodalix.Settings',
+    'os.nodalix.Monitor',
+    'os.nodalix.Store',
+    'dev.danielmiguelt.Brujula',
+    'dev.danielmiguelt.Buzon',
+    'os.nodalix.Notes',
+    'os.nodalix.Calculator',
+    'os.nodalix.Terminal',
+    'os.nodalix.Vista',
+    'os.nodalix.Editor',
+    'os.nodalix.Screenshot',
+    'os.nodalix.Calendar',
+    'os.nodalix.Maps',
+    'os.nodalix.Reminders',
+    'os.nodalix.Weather',
+    'nodalix-phone-link',
+)
 
 
-def inkwell(a):
-    """Editor: a quill standing in its inkwell."""
-    # the feather
-    feather = ('M122 176C118 118 140 62 214 36C212 56 204 66 192 72L206 74C198 92 184 100 170 104'
-               'L184 108C170 130 150 142 134 146z')
-    a.hatch(feather, (118, 36, 214, 176), gap=6.4, width=1.8, rising=False)
-    a.line('M118 196C122 140 150 82 208 42', 5)
-    a.line('M118 196C122 140 150 82 208 42', 1.8, PAPER)
-    # the neck and the body of the glass
-    a.shape(rect(92, 172, 52, 22, 4))
-    a.shape(rect(100, 190, 36, 14), width=4.2)
-    a.hatch('M70 214c0-10 8-14 20-14h56c12 0 20 4 20 14l8 52H62z', (62, 200, 174, 266), gap=4.4, width=2,
-            light='M80 214c2-5 6-6 12-6h14l-4 58H74z')
-    a.shape(rect(96, 222, 50, 26, 3), width=3.4)
-    a.line('M104 231h34M104 239h24', 2.8)
-
-
-def camera(a):
-    """Screenshot: a folding camera with its bellows."""
-    # the stand
-    a.shape(rect(117, 208, 22, 58), width=4.2)
-    a.shape(rect(62, 196, 140, 14, 3))
-    # the back frame, the bellows and the lens board
-    a.hatch(rect(178, 70, 24, 128, 3), (178, 70, 202, 198), gap=4.4, width=2)
-    a.shape('M108 90 178 78V194L108 184z', width=4.2)
-    for i, x in enumerate((122, 136, 150, 164)):
-        top, bottom = 90 - (x - 108) * 12 / 70, 184 + (x - 108) * 10 / 70
-        a.line(f'M{x} {n(top)}L{x - 6} {n((top + bottom) / 2)}L{x} {n(bottom)}', 3)
-    a.hatch('M122 87.6 136 85.2 130 138 136 188 122 186 116 138z', (116, 85, 136, 188), gap=5, width=1.8,
-            width_outline=0)
-    a.hatch('M150 82.8 164 80.4 158 138 164 192 150 190 144 138z', (144, 80, 164, 192), gap=5, width=1.8,
-            width_outline=0)
-    a.shape(rect(60, 80, 48, 116, 4))
-    a.hatch(circle(84, 132, 34), (50, 98, 118, 166), gap=4.4, width=2)
-    a.shape(circle(84, 132, 23), width=3.8)
-    a.shape(circle(84, 132, 13), fill=INK, width=2.6)
-    a.shape(circle(79, 127, 4), width=0)
-    # the shutter release
-    a.shape(rect(186, 56, 14, 14, 3), fill=INK, width=3)
-
-
-def compass(a):
-    """Brújula: a ship's compass, hung in its yoke so that it stays level."""
-    cx, cy = 128, 118
-    # the pedestal and the yoke that holds the case by two pivots
-    a.shape(rect(115, 208, 26, 58), width=4.2)
-    a.shape(rect(92, 232, 72, 34, 4))
-    a.hatch(f'M30 {cy}a98 98 0 0 0 196 0h-13a85 85 0 0 1-170 0z', (30, cy, 226, cy + 98), gap=4.4, width=2)
-    for x in (37, 219):
-        a.shape(circle(x, cy, 10), fill=INK, width=3)
-    # the case and its card
-    a.hatch(circle(cx, cy, 78), (cx - 78, cy - 78, cx + 78, cy + 78), gap=4.4, width=2)
-    a.shape(circle(cx, cy, 64), width=3.8)
-
-    def at(radius, degrees):
-        t = math.radians(degrees)
-        return f'{n(cx + radius * math.sin(t))} {n(cy - radius * math.cos(t))}'
-
-    for i in range(16):
-        if i % 4:
-            a.line(f'M{at(56, i * 22.5)}L{at(63, i * 22.5)}', 2.8)
-    # the rose: each point lit on one side and in ink on the other
-    for bearings, length, waist in (((45, 135, 225, 315), 40, 13), ((0, 90, 180, 270), 58, 16)):
-        for b in bearings:
-            a.shape(f'M{cx} {cy}L{at(waist, b - 45)}L{at(length, b)}z', width=2.6)
-            a.shape(f'M{cx} {cy}L{at(length, b)}L{at(waist, b + 45)}z', fill=INK, width=2.6)
-    a.shape(circle(cx, cy, 6), width=3.4)
-
-
-def postbox(a):
-    """Buzón: a pillar box with a letter going into it."""
-    # the plinth
-    a.shape(rect(64, 230, 128, 36, 3))
-    a.line('M74 242h108', 1.6, opacity=.5)
-    # the body, lit from the left
-    a.hatch(rect(76, 90, 104, 142), (76, 90, 180, 232), gap=4.4, width=2, light=rect(89, 90, 46, 142))
-    # the cap: a finial, the dome and its rim
-    a.shape(circle(128, 37, 9), width=4.2)
-    a.shape(rect(122, 44, 12, 10), width=3.4)
-    a.hatch('M70 80C70 38 186 38 186 80z', (70, 48, 186, 80), gap=4.4, width=2,
-            light='M84 76c5-14 19-21 38-22-12 5-20 12-21 22z')
-    a.shape(rect(64, 78, 128, 18, 4))
-    # the slot, and the letter half way in
-    a.shape(rect(88, 134, 80, 12, 4), fill=INK, width=3)
-    a.shape('M100 139 92 107 150 99 156 139z', width=4.2)
-    a.line('M92 107 125 124 150 99', 3.4)
-    a.line('M100 139h56', OUTLINE)
-    # the plate with the collection times
-    a.shape(rect(100, 158, 56, 46, 4), width=3.8)
-    a.line('M110 171h36M110 181h36M110 191h22', 3)
-    a.shape(circle(128, 218, 6), fill=INK, width=2)
-
-
-def calendar(a):
-    """Calendario: a tear-off calendar standing on its wooden block."""
-    # the block that holds the pad
-    a.hatch('M38 218 54 204H220L204 218z', (38, 204, 220, 218), gap=7)
-    a.hatch('M204 218 220 204V252L204 268z', (204, 204, 220, 268), gap=4.4, width=2)
-    a.shape(rect(38, 218, 166, 48))
-    a.line('M48 236H194M48 250H160', 1.6, opacity=.5)
-    # the thickness of the pad, one leaf under another
-    a.hatch('M184 68 198 76V214L184 218z', (184, 68, 198, 218), gap=4.4, width=2)
-    # the leaf of the day, its corner already lifting
-    a.shape('M58 68H184V188L154 218H58z')
-    a.shape('M154 218c4-14 3-22 0-30 9 4 18 3 30 0z', width=3.8)
-    a.hatch(rect(58, 68, 126, 28), (58, 68, 184, 96), gap=4.4, width=2)
-    for x in (86, 156):
-        a.shape(circle(x, 82, 5), fill=INK, width=3)
-        a.rod(f'M{x} 82V60a9 9 0 0 0-18 0', width=8)
-    # the date
-    a.line('M88 126 103 114V180', 14)
-    a.line('M121 116H158L135 180', 14)
-    a.line('M76 200H136', 3)
-
-
-def globe(a):
-    """Mapas: a desk globe turning on its brass meridian."""
-    cx, cy = 122, 122
-    # the turned foot
-    a.shape(rect(114, 196, 22, 36), width=4.2)
-    a.hatch('M82 266c0-26 18-40 43-40s43 14 43 40z', (82, 226, 168, 266), gap=4.4, width=2)
-    a.shape(rect(108, 222, 34, 10, 4), width=3.8)
-    # the meridian: a half ring from pole to pole
-    a.rod('M150 40A86 86 0 0 1 126 207', width=11)
-    a.shape(circle(cx, cy, 74))
-    ball = circle(cx, cy, 74)
-    if not a.mono:
-        a.defs.append(f'<clipPath id="sphere"><path d="{ball}"/></clipPath>')
-        a.out.append('<g clip-path="url(#sphere)">')
-    # parallels and meridians
-    for y, bow in ((86, 10), (122, 14), (158, 10)):
-        a.line(f'M46 {y - bow}q76 {2 * bow} 152 0', 2)
-    a.line(f'M{cx} 48V196', 2)
-    for half in (38, 62):
-        a.line(f'M{cx} 48C{cx - half * 1.35:.0f} 76 {cx - half * 1.35:.0f} 168 {cx} 196', 2)
-        a.line(f'M{cx} 48C{cx + half * 1.35:.0f} 76 {cx + half * 1.35:.0f} 168 {cx} 196', 2)
-    # the continents
-    for land, box in (
-            ('M66 80c14-18 37-27 52-20 9 5-4 12 2 20 7 9 22 4 22 16 0 10-17 6-24 15-6 8 5 17-6 22-10 4-13-9-23-11'
-             '-12-3-28-2-31-14-2-10 4-21 8-28z', (58, 60, 142, 135)),
-            ('M118 140c13-6 30 1 41-5 9-5 19-2 17 8-3 13-19 14-22 27-2 10-11 24-21 20-9-4-3-17-9-26-5-8-16-19-6-24z',
-             (108, 133, 178, 192))):
-        a.hatch(land, box, gap=4.4, width=2, rising=False, width_outline=3.8)
-    if not a.mono:
-        a.out.append('</g>')
-    a.line(ball, OUTLINE)
-    for x, y in ((150, 40), (126, 207)):
-        a.shape(circle(x, y, 9), fill=INK, width=3)
-
-
-def notebook(a):
-    """Notas: a bound notebook with its ribbon, and the pencil laid across it."""
-    a.hatch('M184 58 198 68V262H184z', (184, 58, 198, 262), gap=4.4, width=2)
-    a.shape(rect(56, 46, 128, 220, 8))
-    a.hatch('M64 46H82V262H64a8 8 0 0 1-8-8V54a8 8 0 0 1 8-8z', (56, 46, 82, 262), gap=4.4, width=2)
-    # the label
-    a.shape(rect(98, 68, 68, 50, 4), width=3.8)
-    a.line('M108 82h48M108 93h48M108 104h30', 3)
-    # the ribbon that keeps the place
-    a.shape('M152 46h16v98l-8-10-8 10z', fill=INK, width=3)
-    # the pencil, sharpened at the lower left
-    a.hatch('M84 196 190 138 204 164 98 222z', (84, 138, 204, 222), gap=5.2, width=2)
-    a.line('M91 209 197 151', 3)
-    a.shape('M84 196 98 222 56 232z', width=4.2)
-    a.shape('M70 214 75 227 56 232z', fill=INK, width=2.6)
-    a.shape('M190 138 204 130 218 156 204 164z', fill=INK, width=4.2)
-
-
-def clipboard(a):
-    """Recordatorios: the list on its board, with what is done ticked off."""
-    a.hatch(rect(46, 52, 164, 214, 10), (46, 52, 210, 266), gap=7)
-    a.shape(rect(60, 68, 136, 200, 3))
-    # the clip
-    a.shape(circle(128, 46, 12), width=4.2)
-    a.shape(circle(128, 46, 4), fill=INK, width=2)
-    a.hatch('M90 80V64c0-8 6-12 14-12h48c8 0 14 4 14 12v16z', (90, 52, 166, 80), gap=4.4, width=2)
-    a.shape(rect(84, 76, 88, 12, 4), width=4.2)
-    for y in (108, 150, 192):
-        a.shape(rect(76, y, 26, 26, 4), width=4.2)
-        a.line(f'M116 {y + 8}H178M116 {y + 20}H158', 3.4)
-    for y in (108, 150):
-        a.line(f'M80 {y + 12} 90 {y + 22} 112 {y - 4}', 9)
-
-
-def weathercock(a):
-    """Tiempo: the cock on the roof, which turns to say where the wind comes from."""
-    # the ridge of the roof and its finial
-    a.hatch('M52 266 128 214 204 266z', (52, 214, 204, 266), gap=5.2, width=2)
-    a.shape(circle(128, 210, 13), width=4.2)
-    a.rod('M128 204V112', width=10)
-    # the four winds
-    a.rod('M68 180H188', width=8)
-    for x in (62, 194):
-        a.shape(circle(x, 180, 9), fill=INK, width=3)
-    a.shape(circle(128, 162, 9), width=4.2)
-    # the arrow that the wind pushes round
-    a.rod('M54 130H196', width=9)
-    a.shape('M30 130 62 112 56 130 62 148z', fill=INK, width=4.2)
-    a.hatch('M186 130 200 110H226L212 130 226 150H200z', (186, 110, 226, 150), gap=4.4, width=2)
-    # the cock: tail, body, head, comb, wattle and beak
-    a.hatch('M140 82c6-30 28-52 58-48-14 4-20 10-20 16 12-6 24-2 26 6-14-2-22 4-24 10 10 0 18 6 18 14'
-            '-16-6-30 6-52 14z', (140, 34, 204, 96), gap=4.4, width=2, width_outline=4.2)
-    a.shape('M80 58c12-4 22 4 24 16 2 8 8 12 22 10 14-2 24-10 32-4 4 24-16 40-40 40-28 0-42-18-40-38'
-            ' 0-6-2-10-6-12z')
-    a.shape('M76 60c-2-10 4-14 10-10-1-10 12-12 13-2 7-4 12 4 4 12z', fill=INK, width=3)
-    a.shape('M74 62 58 70 76 74z', fill=INK, width=3)
-    a.shape('M80 76c-2 10 2 16 7 14 4-3 2-10-1-14z', fill=INK, width=2.6)
-    a.shape(circle(86, 65, 2.6), fill=INK, width=2)
-    a.line('M108 96c10 12 26 12 36 2M114 90c8 6 18 6 26 0', 3)
-    a.line('M118 120v10M134 120v10', 5)
-
-
-# name: (colour at the top, colour at the bottom, object)
-ICONS_DEF = {
-    'os.nodalix.Archivador': ('#1FAED2', '#0A7C9B', cabinet),
-    'os.nodalix.Settings': ('#8468F2', '#5636CC', governor),
-    'os.nodalix.Monitor': ('#16B598', '#0A826C', gauge),
-    'os.nodalix.Store': ('#F7A224', '#D97400', scale),
-    'os.nodalix.Terminal': ('#5A6478', '#2A3040', telegraph),
-    'os.nodalix.Vista': ('#3D8CF5', '#1A5CC4', loupe),
-    'os.nodalix.Calculator': ('#F0655C', '#C43530', abacus),
-    'os.nodalix.Editor': ('#DF5A9C', '#AC2C6E', inkwell),
-    'os.nodalix.Screenshot': ('#93A344', '#616F24', camera),
-    'os.nodalix.Calendar': ('#EE7C4B', '#B9461C', calendar),
-    'os.nodalix.Maps': ('#CBA063', '#936A2E', globe),
-    'os.nodalix.Notes': ('#F5C73A', '#C99500', notebook),
-    'os.nodalix.Reminders': ('#6472EA', '#3540B2', clipboard),
-    'os.nodalix.Weather': ('#66C1F2', '#2886C6', weathercock),
-    # Brújula and Buzón are system apps on Nodalix; their portraits are for other systems.
-    'dev.danielmiguelt.Brujula': ('#55DA96', '#19A662', compass),
-    'dev.danielmiguelt.Buzon': ('#F76558', '#C9271D', postbox),
-}
-
-
-def svg(top, bottom, draw):
-    art, shadow = Art(), Art(mono=True)
-    draw(art)
-    draw(shadow)
-    below = ''.join(shadow.out)
-    return (
-        '<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">'
-        '<defs>'
-        f'<linearGradient id="f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{top}"/><stop offset="1" stop-color="{bottom}"/></linearGradient>'
-        '<clipPath id="t"><rect x="16" y="16" width="224" height="224" rx="51.5"/></clipPath>'
-        f'{"".join(art.defs)}'
-        '</defs>'
-        '<rect x="16" y="20" width="224" height="224" rx="51.5" opacity=".1"/>'
-        '<rect x="16" y="16" width="224" height="224" rx="51.5" fill="url(#f)"/>'
-        '<g clip-path="url(#t)">'
-        # the object's shadow, in two steps so that it reads soft without a blur filter
-        f'<g transform="translate(0 9)" opacity=".1">{below}</g>'
-        f'<g transform="translate(0 5)" opacity=".2">{below}</g>'
-        f'{"".join(art.out)}'
-        '</g>'
-        '</svg>\n'
-    )
-
-
-def main():
-    wanted = sys.argv[1:] or list(ICONS_DEF)
-    for name in wanted:
-        if name not in ICONS_DEF:
-            sys.exit(f'{name}: not defined in this script')
-        top, bottom, draw = ICONS_DEF[name]
-        target = ICONS / f'{name}.svg'
-        # A name that was an alias of a generic Colloid icon gets its own file; writing through
-        # the link would repaint the generic one.
-        if target.is_symlink():
-            target.unlink()
-        target.write_text(svg(top, bottom, draw), encoding='utf-8')
-        print(f'wrote {name}.svg')
+def main(argv):
+    unknown = [name for name in argv if name not in NAMES]
+    if unknown:
+        sys.exit(f'unknown icon: {", ".join(unknown)}\nknown: {", ".join(NAMES)}')
+    for name in argv or NAMES:
+        path = ICONS / f'{name}.svg'
+        if path.is_symlink():   # never draw through a link into a Colloid icon
+            path.unlink()
+        path.write_text(make(name), encoding='utf-8')
+        print(path.relative_to(ICONS.parents[2]))
 
 
 if __name__ == '__main__':
-    main()
+    main(sys.argv[1:])
