@@ -56,9 +56,9 @@ Craft Launcher, SolidCraft y Audacity 4 portable usan el fondo de baldosa de Col
 
 ## Aplicaciones Nodalia
 
-Cada app Nodalia lleva la figura histórica de su oficio, dibujada en colores planos sobre un dibujo grande de lo que hace la app; el color y el fondo dicen de qué suite es. Van en la retícula de Colloid: baldosa de 224 px dentro del lienzo de 256 (16 px de margen), radio de 51,5 px y la misma sombra suave. Son apps propias, separadas de las Craft: los iconos `ai.storyteller.*` e `io.tangencylabs.solidcraft` siguen siendo los de las Craft, y el de cada app Nodalia va con su propio nombre, `dev.danielmiguelt.<App>`, que es el `Icon=` de su `.desktop`.
+Cada app Nodalia lleva la cara de la figura histórica de su oficio, dibujada en colores planos y con un rasgo convertido en una pieza de lo que hace la app; el color dice de qué suite es. Es el icono oficial: quien elige otro dibujo dentro de la app lo ve también en el dock, porque la app escribe entonces su propia entrada de escritorio. Van en la retícula de Colloid: baldosa de 224 px dentro del lienzo de 256 (16 px de margen), radio de 51,5 px y la misma sombra suave. Son apps propias, separadas de las Craft: los iconos `ai.storyteller.*` e `io.tangencylabs.solidcraft` siguen siendo los de las Craft, y el de cada app Nodalia va con su propio nombre, `dev.danielmiguelt.<App>`, que es el `Icon=` de su `.desktop`.
 
-Tres apps se instalan con Nodalix y aquí no llevan su retrato, que es para los demás sistemas y viaja con cada app: Vinilo enlaza al icono de música de Colloid (`gnome-music.svg`), y Brújula y Buzón llevan el icono «Porcelana» de Nodalix (ver más abajo).
+Tres apps se instalan con Nodalix y aquí no llevan su cara, que es para los demás sistemas y viaja con cada app: Vinilo enlaza al icono de música de Colloid (`gnome-music.svg`), y Brújula y Buzón llevan el icono «Porcelana» de Nodalix (ver más abajo).
 
 | Aplicación | Archivo | Alias |
 | --- | --- | --- |
@@ -80,12 +80,13 @@ Tres apps se instalan con Nodalix y aquí no llevan su retrato, que es para los 
 | Pliego | `dev.danielmiguelt.Pliego.svg` | `pliego` |
 | Pluma | `dev.danielmiguelt.Pluma.svg` | `pluma` |
 | Pulso | `dev.danielmiguelt.Pulso.svg` | `pulso` |
+| Relieve | `dev.danielmiguelt.Relieve.svg` | `relieve` |
 | Toma | `dev.danielmiguelt.Toma.svg` | `toma` |
 | Torno | `dev.danielmiguelt.Torno.svg` | `torno` |
 | Trama | `dev.danielmiguelt.Trama.svg` | `trama` |
 | Vortia | `dev.danielmiguelt.Vortia.svg` | `vortia` |
 
-Son dibujos vectoriales sin imágenes incrustadas ni filtros. Los hace `tools/app-icon` de [nodalia-design](https://github.com/getnodalia/nodalia-design), donde `docs/iconography.md` dice quién es cada figura, y se copian aquí tal cual desde `brand/app-icons/linux-theme/` de [foundation](https://github.com/getnodalia/foundation). El retrato de partida es de dominio público y su fuente está en el registro de atribución de cada app.
+Son dibujos vectoriales sin imágenes incrustadas ni filtros. Los hace `packages/app-icon` de [nodalia-design](https://github.com/getnodalia/nodalia-design), donde `docs/iconography.md` dice quién es cada figura, y se copian aquí tal cual desde `brand/app-icons/linux-theme/` de [foundation](https://github.com/getnodalia/foundation). Ninguno calca una fotografía ni otro cuadro.
 
 `tools/nodalia-app-icon.py` queda para ajustar a la retícula un icono que solo exista como imagen: el primer argumento es la imagen, el segundo el `Icon=` del `.desktop`, y escribe `src/apps/scalable/<nombre>.svg`. Solo necesita Pillow.
 
