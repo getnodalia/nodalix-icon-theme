@@ -74,12 +74,17 @@ def svg(*layers, turn=None):
     return '\n'.join(out + ['</svg>']) + '\n'
 
 
-# The arrow: two equal sides, a deep notch and no tail.
+# The arrow: two equal sides and a deep notch. Its tail is a node, a dot of its own in the accent; a
+# badge or the waiting ring takes the node's place when there is one.
 TIP = [(4.6, 3.0), (4.6, 16.7), (8.35, 13.15), (14.2, 12.55)]
 
 
 def arrow(points=TIP, color=INK):
     return [Piece(poly(points), color, 1.3)]
+
+
+def node(x, y):
+    return [Piece(disc(x, y, 2.0), CYAN)]
 
 
 def badge(x, y, r, color, *marks):
@@ -143,34 +148,44 @@ def lone(angle):
     return svg([line(poly([root, stem], close=False), 2.4), Piece(poly(head(tip, angle, 4.0)), INK, 1.2)])
 
 
-def finger(x, top, bottom, width=2.7):
-    return line(f'M{n(x)} {n(top)}V{n(bottom)}', width)
+def bar(x, y, w, h, r):
+    return (f'M{n(x + r)} {n(y)}h{n(w - 2 * r)}a{n(r)} {n(r)} 0 0 1 {n(r)} {n(r)}v{n(h - 2 * r)}'
+            f'a{n(r)} {n(r)} 0 0 1 {n(-r)} {n(r)}h{n(2 * r - w)}a{n(r)} {n(r)} 0 0 1 {n(-r)} {n(-r)}'
+            f'v{n(2 * r - h)}a{n(r)} {n(r)} 0 0 1 {n(r)} {n(-r)}z')
 
 
-def gaps(*lines):
-    """The lines between the fingers."""
-    return [Mark(f'M{n(x)} {n(a)}V{n(b)}', '#fff', 0.55, fill=False) for x, a, b in lines]
+RIM = 0.95  # of ink around the glove
 
 
-PALM = 'M7.35 13.2h10.6v3.3a4.6 4.6 0 0 1-4.6 4.6h-1.5a4.6 4.6 0 0 1-3.7-1.9z'
+def glove(fingers, palm, darts, cuff, *extra):
+    """A cartoon glove: white and plump, three fingers and a thumb, three darts on its back, and the
+    cuff as the piece in colour. `fingers` are `(path, width)` from the farthest to the nearest."""
+    back = [Piece(d, INK, w + 2 * RIM, fill=False) for d, w in fingers]
+    back += [Piece(palm, INK, 1 + 2 * RIM), Piece(cuff, INK, 2 * RIM)]
+    front = []
+    for d, w in fingers:
+        front += [Mark(d, INK, w + 2 * RIM, fill=False), Mark(d, '#fff', w, fill=False)]
+    front += [Mark(palm, '#fff', 1), *(Mark(d, INK, 0.85, fill=False) for d in darts),
+              Mark(cuff, INK, 2 * RIM), Mark(cuff, CYAN)]
+    return svg(back + front, *extra)
 
 
 def pointer():
-    hand = [finger(9.3, 4.6, 14.5), finger(12.05, 10.2, 15), finger(14.75, 10.9, 15), finger(17.3, 12.0, 16.4, 2.5),
-            line('M8.6 17.6L5.35 13.9', 2.7), Piece(PALM, INK, 1.0)]
-    return svg(hand + gaps((10.7, 11.2, 14.2), (13.4, 11.4, 14.2), (16.05, 12.2, 14.6)))
+    return glove([('M16.7 11.9v2.6', 3.0), ('M13.3 11v3.5', 3.2), ('M9.5 4.9V14', 3.3), ('M8.8 16.2L5.1 12.9', 2.9)],
+                 'M8.4 13.2h9.3v2.3a2.8 2.8 0 0 1-2.8 2.8h-3.4a3.6 3.6 0 0 1-2.8-1.5z',
+                 ['M11.1 14.3v2.1', 'M13.3 14.3v2.1', 'M15.5 14.3v2.1'], bar(9.2, 19.2, 8.2, 2.3, 1.15))
 
 
 def open_hand(*extra):
-    hand = [finger(8.2, 6.4, 14), finger(10.95, 4.5, 14), finger(13.7, 5.1, 14), finger(16.45, 7.3, 15, 2.6),
-            line('M8 17.4L4.6 13.4', 2.7), Piece(PALM, INK, 1.0)]
-    return svg(hand + gaps((9.58, 7.6, 12.6), (12.33, 6.6, 12.6), (15.08, 7.8, 12.8)), *extra)
+    return glove([('M17 13.5L18.5 7.7', 3.1), ('M13.1 12V4.9', 3.3), ('M9.3 13L7.7 6.6', 3.2), ('M8.7 16L4.7 12.9', 2.9)],
+                 'M8.5 12.5h9.1v3a2.8 2.8 0 0 1-2.8 2.8h-3.2a3.6 3.6 0 0 1-2.8-1.5z',
+                 ['M10.9 13.7v2.3', 'M13.1 13.7v2.3', 'M15.3 13.7v2.3'], bar(9, 19.2, 8.2, 2.3, 1.15), *extra)
 
 
 def closed_hand(*extra):
-    hand = [finger(8.2, 9.6, 14), finger(10.95, 8.8, 14), finger(13.7, 9.0, 14), finger(16.45, 10.0, 15, 2.6),
-            line('M8 16.8L5.7 13.6', 2.7), Piece(PALM, INK, 1.0)]
-    return svg(hand + gaps((9.58, 9.6, 12.2), (12.33, 9.2, 12.2), (15.08, 9.8, 12.4)), *extra)
+    return glove([('M16.9 10.5v3', 3.1), ('M13.2 9.6v3', 3.3), ('M9.5 10.3v3', 3.2), ('M8.9 15.8L6 14.2', 2.9)],
+                 'M8.4 12.7h9.3v2.8a2.8 2.8 0 0 1-2.8 2.8h-3.4a3.6 3.6 0 0 1-2.8-1.5z',
+                 ['M11 13.9v2.2', 'M13.2 13.9v2.2', 'M15.4 13.9v2.2'], bar(9.2, 19.2, 8.2, 2.3, 1.15), *extra)
 
 
 def ring(cx, cy, radius, width, step):
@@ -212,9 +227,9 @@ def pen(*marks):
 
 STATIC = {
     # name: (hotspot, drawing)
-    'default': ((4, 2), svg(arrow())),
-    'right_ptr': ((20, 2), svg(arrow([(24 - x, y) for x, y in TIP]))),
-    'center_ptr': ((12, 3), svg(arrow([(12, 3.9), (6.4, 17.6), (12, 14.9), (17.6, 17.6)]))),
+    'default': ((4, 2), svg(arrow(), node(11.2, 18.6))),
+    'right_ptr': ((20, 2), svg(arrow([(24 - x, y) for x, y in TIP]), node(12.8, 18.6))),
+    'center_ptr': ((12, 3), svg(arrow([(12, 3.4), (6.6, 16.0), (12, 13.3), (17.4, 16.0)]), node(12, 19.3))),
     'context-menu': ((4, 2), svg(arrow(), [Piece('M14 12.9h6.4a1.6 1.6 0 0 1 1.6 1.6v5.9a1.6 1.6 0 0 1-1.6 1.6H14a1.6 1.6 0 0 1-1.6-1.6v-5.9a1.6 1.6 0 0 1 1.6-1.6z', INK, edge=1.0),
                                            Mark('M14.6 15.6h5.2', CYAN, 1.3, fill=False), Mark('M14.6 19.2h3.4', '#fff', 1.3, fill=False)])),
     'help': ((4, 2), svg(arrow(), badge(*B, 4.7, CYAN, ('M15.9 16.1a1.55 1.55 0 1 1 2.3 1.35c-.5.3-.8.55-.8 1.1', 1.25), ('M17.4 20.1v.01', 1.35)))),
@@ -222,7 +237,7 @@ STATIC = {
     'alias': ((4, 2), svg(arrow(), badge(*B, 4.7, CYAN, ('M15.5 19.4v-1.2a1.9 1.9 0 0 1 1.9-1.9h1.7M17.7 14.6l1.75 1.7-1.75 1.7', 1.3)))),
     'no-drop': ((4, 2), svg(arrow(), badge(*B, 4.6, RED, (SLASH, 1.5)))),
     'not-allowed': ((12, 12), svg([Piece(disc(12, 12, 8.2), RED), Mark(disc(12, 12, 5.4), '#fff', 0.01), Mark('M8.6 15.4l6.8-6.8', RED, 2.6, fill=False)])),
-    'pointer': ((9, 4), pointer()),
+    'pointer': ((9, 3), pointer()),
     'openhand': ((12, 12), open_hand()),
     'dnd-move': ((12, 12), closed_hand()),
     'dnd-no-drop': ((12, 12), closed_hand(badge(18, 18.2, 4.3, RED, (at(18, 18.2, [(-1.6, 1.6), (1.6, -1.6)]), 1.4)))),
