@@ -69,6 +69,14 @@ find "$STAGING/apps/scalable" -maxdepth 1 -type f -name '*.svg' -exec sed -i 's/
 
 # System icons are Nodalix's own, never Colloid's. Adwaita fills in what is missing.
 cp -a -- "$ROOT/nodalix/icons/scalable" "$ROOT/nodalix/icons/symbolic" "$STAGING/"
+# Colloid names some file types and devices as if they were apps: Nodalix's drawing wins.
+for icon in "$STAGING"/scalable/*/*.svg; do
+  alias="$STAGING/apps/scalable/${icon##*/}"
+  if [[ -e "$alias" || -L "$alias" ]]; then
+    # A link and not a removal: other Colloid names point at this one.
+    ln -sfn -- "../../${icon#"$STAGING"/}" "$alias"
+  fi
+done
 
 context_of() {
   case "$1" in
