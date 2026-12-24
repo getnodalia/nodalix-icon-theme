@@ -15,7 +15,7 @@ usage() {
 Usage: ./install-nodalix.sh [-d DESTINATION] [-n THEME_NAME]
 
 Installs the Nodalix Colloid application icons with Adwaita providing system,
-shell, action, device and status icons. The Capitaine-based cursor is packaged
+shell, action, device and status icons. Nodalix's own cursor theme is packaged
 separately from cursors/nodalix and selected via GNOME's cursor-theme setting.
 USAGE
 }
