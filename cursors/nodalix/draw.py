@@ -4,16 +4,11 @@ Each cursor is a list of pieces on a 24 x 24 grid. A piece is painted three time
 as a white edge that keeps it readable on any background, and in its own colour. The body is ink and
 the piece that says what the cursor does is in Nodalix's accent, the grammar of the Nodalia icons.
 
-    pip install shapely
     python3 cursors/nodalix/draw.py
 """
 from math import cos, pi, radians, sin
 from pathlib import Path
 import shutil
-
-from shapely.geometry import LineString, Point, Polygon, box
-from shapely.geometry.polygon import orient
-from shapely.ops import unary_union
 
 INK = '#1b1e28'
 EDGE = '#ffffff'
@@ -153,92 +148,44 @@ def lone(angle):
     return svg([line(poly([root, stem], close=False), 2.4), Piece(poly(head(tip, angle, 4.0)), INK, 1.2)])
 
 
-RIM = 0.82  # of ink around the glove, and the width of every line on it
+def bar(x, y, w, h, r):
+    return (f'M{n(x + r)} {n(y)}h{n(w - 2 * r)}a{n(r)} {n(r)} 0 0 1 {n(r)} {n(r)}v{n(h - 2 * r)}'
+            f'a{n(r)} {n(r)} 0 0 1 {n(-r)} {n(r)}h{n(2 * r - w)}a{n(r)} {n(r)} 0 0 1 {n(-r)} {n(-r)}'
+            f'v{n(2 * r - h)}a{n(r)} {n(r)} 0 0 1 {n(r)} {n(-r)}z')
 
 
-def grown(shape, r):
-    return shape.buffer(r, quad_segs=24)
+RIM = 0.95  # of ink around the glove
 
 
-def closed(shape, r):
-    """`shape` with its inner corners rounded to `r`."""
-    return grown(grown(shape, r), -r)
-
-
-def strip(points, width):
-    return LineString(points).buffer(width / 2, quad_segs=24)
-
-
-def finger(left, right, top):
-    """An upright finger between two sides, down to the palm."""
-    middle, half = (left + right) / 2, (right - left) / 2
-    return strip([(middle, top + half), (middle, 14.5)], right - left)
-
-
-def limb(*joints, steps=24):
-    """A shape that bends and tapers: circles `(x, y, r)` strung along a curve through the joints."""
-    ends = [joints[0], *joints, joints[-1]]
-    beads = []
-    for a, b, c, d in zip(ends, ends[1:], ends[2:], ends[3:]):
-        for i in range(steps + 1):
-            t = i / steps
-            beads.append([(2 * q + (r - p) * t + (2 * p - 5 * q + 4 * r - s) * t * t
-                           + (3 * q - p - 3 * r + s) * t ** 3) / 2 for p, q, r, s in zip(a, b, c, d)])
-    discs = [Point(x, y).buffer(r, quad_segs=24) for x, y, r in beads]
-    return unary_union([unary_union(pair).convex_hull for pair in zip(discs, discs[1:])])
-
-
-def palm(left, right):
-    """The back of the hand: straight sides, the outer one rounding into a narrower wrist."""
-    curve = [((1 - t) ** 2 * right + 2 * t * (1 - t) * right + t * t * 15.9,
-              (1 - t) ** 2 * 14.6 + 2 * t * (1 - t) * 17.6 + t * t * 20) for t in (i / 16 for i in range(17))]
-    return Polygon([(left, 13), (right, 13), *curve, (9.9, 20), (left, 16)])
-
-
-def outline(shape):
-    """The path of a shape, its holes turning the other way."""
-    parts = getattr(shape.simplify(0.008), 'geoms', None) or [shape.simplify(0.008)]
-    rings = [ring for part in map(orient, parts) for ring in (part.exterior, *part.interiors)]
-    return ''.join(poly([(round(x, 2), round(y, 2)) for x, y in ring.coords[:-1]]) for ring in rings)
-
-
-CUFF = strip([(10.15, 20.55), (15.95, 20.55)], 2.24)
-
-
-def glove(hand, folds, back, *extra, darts=(-1, 0, 1)):
-    """A cartoon glove: white, three fingers and a thumb, three darts on its back, and the cuff as the
-    piece in colour. One line of one width draws it all: the outline, the folds and the darts."""
-    x, y = back
-    folds = [*folds, *([(x + 2.05 * i, y + abs(i) * 0.25), (x + 2.05 * i, y + 1.7 + abs(i) * 0.25)] for i in darts)]
-    lines = unary_union([*(strip(fold, RIM) for fold in folds), grown(CUFF, RIM)])
-    ink = closed(unary_union([grown(hand, RIM), grown(CUFF, RIM)]), 0.16)
-    inside = grown(grown(hand.difference(lines), -0.08), 0.08)
-    return svg([Piece(outline(ink), INK), Mark(outline(inside), '#fff'), Mark(outline(CUFF), CYAN)], *extra)
+def glove(fingers, palm, darts, cuff, *extra):
+    """A cartoon glove: white and plump, three fingers and a thumb, three darts on its back, and the
+    cuff as the piece in colour. `fingers` are `(path, width)` from the farthest to the nearest."""
+    back = [Piece(d, INK, w + 2 * RIM, fill=False) for d, w in fingers]
+    back += [Piece(palm, INK, 1 + 2 * RIM), Piece(cuff, INK, 2 * RIM)]
+    front = []
+    for d, w in fingers:
+        front += [Mark(d, INK, w + 2 * RIM, fill=False), Mark(d, '#fff', w, fill=False)]
+    front += [Mark(palm, '#fff', 1), *(Mark(d, INK, 0.85, fill=False) for d in darts),
+              Mark(cuff, INK, 2 * RIM), Mark(cuff, CYAN)]
+    return svg(back + front, *extra)
 
 
 def pointer():
-    hand = [finger(7.3, 10.4, 2.4), finger(10.4 + RIM, 14, 8.7), finger(14 + RIM, 17.5, 9.7),
-            limb((4.5, 12.6, 1.42), (6.2, 14.75, 1.45), (9.2, 17.4, 1.9), (11.5, 18.6, 1.6)), palm(7.7, 17.5)]
-    return glove(closed(unary_union(hand), 0.12),
-                 [[(10.81, 9.4), (10.81, 13.3)], [(14.41, 10.6), (14.41, 13.3)], [(6.95, 12.7), (8.3, 14.4)]], (12.7, 14.95))
+    return glove([('M16.7 11.9v2.6', 3.0), ('M13.3 11v3.5', 3.2), ('M9.5 4.9V14', 3.3), ('M8.8 16.2L5.1 12.9', 2.9)],
+                 'M8.4 13.2h9.3v2.3a2.8 2.8 0 0 1-2.8 2.8h-3.4a3.6 3.6 0 0 1-2.8-1.5z',
+                 ['M11.1 14.3v2.1', 'M13.3 14.3v2.1', 'M15.5 14.3v2.1'], bar(9.2, 19.2, 8.2, 2.3, 1.15))
 
 
 def open_hand(*extra):
-    hand = unary_union([strip([(6.6, 5.9), (8.9, 13.4)], 3.05), strip([(12.4, 4), (12.4, 13)], 3.1),
-                        strip([(18.15, 6.5), (15.75, 14)], 2.95),
-                        limb((3.9, 11.9, 1.42), (5.8, 14.3, 1.45), (9, 17.3, 1.9), (11.5, 18.6, 1.6)), palm(7.7, 17.1)])
-    # No corner where the last finger meets the palm.
-    side = closed(hand, 6).intersection(box(16.4, 11, 24, 18.5))
-    return glove(closed(unary_union([hand, side]), 0.12),
-                 [[(10.42, 11.9), (10.62, 13)], [(14.42, 11.9), (14.2, 13)], [(6.55, 12.25), (7.95, 14.05)]], (12.45, 14.5), *extra)
+    return glove([('M17 13.5L18.5 7.7', 3.1), ('M13.1 12V4.9', 3.3), ('M9.3 13L7.7 6.6', 3.2), ('M8.7 16L4.7 12.9', 2.9)],
+                 'M8.5 12.5h9.1v3a2.8 2.8 0 0 1-2.8 2.8h-3.2a3.6 3.6 0 0 1-2.8-1.5z',
+                 ['M10.9 13.7v2.3', 'M13.1 13.7v2.3', 'M15.3 13.7v2.3'], bar(9, 19.2, 8.2, 2.3, 1.15), *extra)
 
 
 def closed_hand(*extra):
-    hand = [finger(8, 10.8, 9), finger(10.8 + RIM, 14.5, 8.2), finger(14.5 + RIM, 17.9, 9.1),
-            limb((5.45, 13.8, 1.42), (7, 15.7, 1.5), (9.4, 17.7, 1.8), (11.5, 18.6, 1.6)), palm(8.4, 17.9)]
-    return glove(closed(unary_union(hand), 0.12),
-                 [[(11.21, 9.8), (11.21, 13)], [(14.91, 9.8), (14.91, 13)], [(7.75, 13.6), (8.9, 15)]], (12.9, 14.7), *extra,
-                 darts=(-1,) if extra else (-1, 0, 1))  # a badge covers the other two
+    return glove([('M16.9 10.5v3', 3.1), ('M13.2 9.6v3', 3.3), ('M9.5 10.3v3', 3.2), ('M8.9 15.8L6 14.2', 2.9)],
+                 'M8.4 12.7h9.3v2.8a2.8 2.8 0 0 1-2.8 2.8h-3.4a3.6 3.6 0 0 1-2.8-1.5z',
+                 ['M11 13.9v2.2', 'M13.2 13.9v2.2', 'M15.4 13.9v2.2'], bar(9.2, 19.2, 8.2, 2.3, 1.15), *extra)
 
 
 def ring(cx, cy, radius, width, step):
@@ -290,7 +237,7 @@ STATIC = {
     'alias': ((4, 2), svg(arrow(), badge(*B, 4.7, CYAN, ('M15.5 19.4v-1.2a1.9 1.9 0 0 1 1.9-1.9h1.7M17.7 14.6l1.75 1.7-1.75 1.7', 1.3)))),
     'no-drop': ((4, 2), svg(arrow(), badge(*B, 4.6, RED, (SLASH, 1.5)))),
     'not-allowed': ((12, 12), svg([Piece(disc(12, 12, 8.2), RED), Mark(disc(12, 12, 5.4), '#fff', 0.01), Mark('M8.6 15.4l6.8-6.8', RED, 2.6, fill=False)])),
-    'pointer': ((9, 2), pointer()),
+    'pointer': ((9, 3), pointer()),
     'openhand': ((12, 12), open_hand()),
     'dnd-move': ((12, 12), closed_hand()),
     'dnd-no-drop': ((12, 12), closed_hand(badge(18, 18.2, 4.3, RED, (at(18, 18.2, [(-1.6, 1.6), (1.6, -1.6)]), 1.4)))),
