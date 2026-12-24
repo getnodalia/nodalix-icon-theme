@@ -4,7 +4,7 @@ Tema híbrido predeterminado de Nodalix OS, mantenido en un único repositorio:
 
 - **GNOME Shell, controles, Wi-Fi, Bluetooth, estados y Ajustes:** iconos originales de **Adwaita**, heredados mediante `Inherits=Adwaita,hicolor`.
 - **Aplicaciones:** [Colloid](https://github.com/vinceliuice/Colloid-icon-theme), más los SVG específicos de Nodalix en `src/apps/scalable/` y sus alias en `links/apps/scalable/`.
-- **Cursor:** [Capitaine](https://github.com/keeferrourke/capitaine-cursors) personalizado, con fuentes en `cursors/nodalix/`. El cursor se elige mediante la configuración independiente `cursor-theme=Nodalix`, no con `icon-theme`.
+- **Cursor:** cursores propios de Nodalix, dibujados por `cursors/nodalix/draw.py`. El cursor se elige mediante la configuración independiente `cursor-theme=Nodalix`, no con `icon-theme`.
 
 La instalación principal **no copia iconos de acciones, estados, dispositivos o símbolos de Colloid**. Adwaita se actualiza con el sistema, sin duplicar sus archivos en este repositorio.
 

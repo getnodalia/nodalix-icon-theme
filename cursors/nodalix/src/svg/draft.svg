@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+<filter id="s" x="-30%" y="-30%" width="160%" height="170%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation=".7"/></filter>
+<g filter="url(#s)" opacity=".28" transform="translate(0 .7)"><path d="M4.3 19.7l2-8.2 6.2-3.3 3.3 3.3-3.3 6.2z" fill="#000" stroke="#000" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M13.6 7.1l2.4-2.4 3.3 3.3-2.4 2.4z" fill="#000" stroke="#000" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/></g>
+<path d="M4.3 19.7l2-8.2 6.2-3.3 3.3 3.3-3.3 6.2z" fill="#ffffff" stroke="#ffffff" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M13.6 7.1l2.4-2.4 3.3 3.3-2.4 2.4z" fill="#ffffff" stroke="#ffffff" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M4.3 19.7l2-8.2 6.2-3.3 3.3 3.3-3.3 6.2z" fill="#1b1e28" stroke="#1b1e28" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M13.6 7.1l2.4-2.4 3.3 3.3-2.4 2.4z" fill="#2fc3d6" stroke="#2fc3d6" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M4.6 19.4l4.7-4.7" fill="none" stroke="#fff" stroke-width="0.7" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M8.85 14a1.15 1.15 0 1 0 2.3 0a1.15 1.15 0 1 0 -2.3 0z" fill="#fff"/>
+</svg>

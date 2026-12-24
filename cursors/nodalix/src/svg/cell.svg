@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+<filter id="s" x="-30%" y="-30%" width="160%" height="170%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation=".7"/></filter>
+<g filter="url(#s)" opacity=".28" transform="translate(0 .7)"><path d="M12 5.2v13.6M5.2 12h13.6" fill="none" stroke="#000" stroke-width="6.1" stroke-linejoin="round" stroke-linecap="round"/></g>
+<path d="M12 5.2v13.6M5.2 12h13.6" fill="none" stroke="#ffffff" stroke-width="6.1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M12 5.2v13.6M5.2 12h13.6" fill="none" stroke="#1b1e28" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M10.9 12a1.1 1.1 0 1 0 2.2 0a1.1 1.1 0 1 0 -2.2 0z" fill="#2fc3d6"/>
+</svg>

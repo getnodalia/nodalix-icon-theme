@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+<filter id="s" x="-30%" y="-30%" width="160%" height="170%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation=".7"/></filter>
+<g filter="url(#s)" opacity=".28" transform="translate(0 .7)"><path d="M4.6 3L4.6 16.7L8.35 13.15L14.2 12.55z" fill="#000" stroke="#000" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M12.1 17.2a5.1 5.1 0 1 0 10.2 0a5.1 5.1 0 1 0 -10.2 0z" fill="#000" stroke="#000" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></g>
+<path d="M4.6 3L4.6 16.7L8.35 13.15L14.2 12.55z" fill="#ffffff" stroke="#ffffff" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M4.6 3L4.6 16.7L8.35 13.15L14.2 12.55z" fill="#1b1e28" stroke="#1b1e28" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M12.1 17.2a5.1 5.1 0 1 0 10.2 0a5.1 5.1 0 1 0 -10.2 0z" fill="#ffffff" stroke="#ffffff" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M12.1 17.2a5.1 5.1 0 1 0 10.2 0a5.1 5.1 0 1 0 -10.2 0z" fill="#1b1e28"/>
+<path d="M14.2 17.2a3 3 0 1 0 6 0a3 3 0 1 0 -6 0z" fill="none" stroke="#474d60" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M20.196 17.047A3 3 0 0 1 18.214 20.023" fill="none" stroke="#2fc3d6" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M16.99 20.023a1.224 1.224 0 1 0 2.448 0a1.224 1.224 0 1 0 -2.448 0z" fill="#fff"/>
+</svg>

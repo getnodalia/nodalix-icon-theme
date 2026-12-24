@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+<filter id="s" x="-30%" y="-30%" width="160%" height="170%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation=".7"/></filter>
+<g filter="url(#s)" opacity=".28" transform="translate(0 .7)"><path d="M14.758 14.758L16.525 16.525" fill="none" stroke="#000" stroke-width="4.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M18.576 18.576L14.434 18.617L18.617 14.434z" fill="#000" stroke="#000" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M9.242 9.242L7.475 7.475" fill="none" stroke="#000" stroke-width="4.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M5.424 5.424L9.566 5.383L5.383 9.566z" fill="#000" stroke="#000" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M10.25 12a1.75 1.75 0 1 0 3.5 0a1.75 1.75 0 1 0 -3.5 0z" fill="#000" stroke="#000" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"/></g>
+<path d="M14.758 14.758L16.525 16.525" fill="none" stroke="#ffffff" stroke-width="4.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M18.576 18.576L14.434 18.617L18.617 14.434z" fill="#ffffff" stroke="#ffffff" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M9.242 9.242L7.475 7.475" fill="none" stroke="#ffffff" stroke-width="4.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M5.424 5.424L9.566 5.383L5.383 9.566z" fill="#ffffff" stroke="#ffffff" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M14.758 14.758L16.525 16.525" fill="none" stroke="#1b1e28" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M18.576 18.576L14.434 18.617L18.617 14.434z" fill="#1b1e28" stroke="#1b1e28" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M9.242 9.242L7.475 7.475" fill="none" stroke="#1b1e28" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M5.424 5.424L9.566 5.383L5.383 9.566z" fill="#1b1e28" stroke="#1b1e28" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M10.25 12a1.75 1.75 0 1 0 3.5 0a1.75 1.75 0 1 0 -3.5 0z" fill="#ffffff" stroke="#ffffff" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M10.25 12a1.75 1.75 0 1 0 3.5 0a1.75 1.75 0 1 0 -3.5 0z" fill="#2fc3d6"/>
+</svg>
