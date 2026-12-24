@@ -42,3 +42,11 @@ jobs:
                <(find "$theme" -mindepth 2 -maxdepth 2 -type d -printf '%P\n' | sort)
           # No alias points at an icon that is not there.
           test -z "$(find "$theme" -xtype l -print -quit)"
+          # Every other style redraws applications the theme has, and only those.
+          flat="$dest/Nodalix-Icons-Flat"
+          grep -Fx 'Inherits=Nodalix-Icons,Adwaita,hicolor' "$flat/index.theme"
+          test -f "$flat/apps/scalable/os.nodalix.Notes.svg"
+          test -z "$(find "$flat" -xtype l -print -quit)"
+          for icon in "$flat"/apps/scalable/*.svg; do
+            test -e "$theme/apps/scalable/${icon##*/}"
+          done

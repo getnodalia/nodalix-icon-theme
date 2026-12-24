@@ -113,23 +113,55 @@ Son dibujos vectoriales sin imágenes incrustadas ni filtros. Los hace `packages
 | Enlace móvil | `nodalix-phone-link.svg` | — |
 | Logo de Nodalix OS | `nodalix-logo.svg` | — |
 
-El sistema y sus apps predeterminadas comparten el estilo de los iconos de Nodalia: una baldosa plana del color de la app y, encima, su objeto hecho de piezas macizas separadas por una junta constante. Son los iconos que usan los `.desktop` de las apps propias de Nodalix; los de GNOME System Monitor y GNOME Settings no cambian. El icono de Bazaar (`io.github.kolunmi.Bazaar.svg`) se mantiene solo para el Bazaar original.
+El sistema y sus apps predeterminadas llevan de serie el estilo **Cristal** (Porcelana): la misma baldosa blanca para todas, y el color y el volumen en el objeto, iluminado desde arriba. Son los iconos que usan los `.desktop` de las apps propias de Nodalix; los de GNOME System Monitor y GNOME Settings no cambian.
+
+- **Logo de Nodalix OS:** la N plegada, en azul y turquesa.
+- **Archivador:** una carpeta azul con un papel.
+- **Ajustes:** un engranaje de acero.
+- **Monitor del sistema:** una pantalla con un pulso verde.
+- **Nodalix Store:** una bolsa violeta, sin letra. El icono de Bazaar (`io.github.kolunmi.Bazaar.svg`) se mantiene solo para el Bazaar original.
+- **Brújula:** una brújula naranja.
+- **Buzón:** un sobre rojo.
+- **Notas:** una libreta de cabecera amarilla.
+- **Calculadora:** una calculadora de bolsillo.
+- **Terminal:** una pantalla con su línea de órdenes.
+- **Vista previa:** una foto y una lupa.
+- **Editor de texto:** una página con líneas y cursor.
+- **Capturas:** una cámara.
+- **Calendario:** un mes con el día marcado.
+- **Mapas:** un mapa plegado con su chincheta.
+- **Recordatorios:** una lista con casillas.
+- **Tiempo:** sol y nube.
+- **Enlace móvil:** un teléfono que envía una tarjeta.
+
+Los dibuja `tools/nodalix-system-icons.py`, que solo necesita Python: sin argumentos regenera todos y con uno o varios nombres, solo esos. Un icono no se retoca a mano; se cambia el dibujo en el script y se regenera. Los dibujos son originales y vectoriales, sobre una baldosa de 224 px con esquinas continuas en un lienzo de 256. Usan solo trazados, recortes y degradados lineales: sin filtros, patrones, fuentes ni imágenes incrustadas, para que cualquier renderizador de SVG los pinte igual. Las sombras suaves son copias translúcidas de la forma, cada una un poco más ancha.
+
+Cada uno es un archivo propio: no son enlaces a `file-manager.svg`, `preferences-system.svg` ni `utilities-system-monitor.svg`, que siguen siendo los iconos genéricos de Colloid con sus muchos alias.
+
+### Otros estilos para elegir
+
+`nodalix/app-styles/` guarda otros dibujos de estas mismas aplicaciones. El instalador hace con cada carpeta un tema aparte que solo contiene esos iconos y hereda todo lo demás de `Nodalix-Icons`, así que elegir uno no cambia carpetas, símbolos ni otras apps.
+
+| Estilo | Carpeta | Tema instalado |
+| --- | --- | --- |
+| Cristal (de serie) | `src/apps/scalable/` | `Nodalix-Icons` |
+| Plano | `nodalix/app-styles/flat/` | `Nodalix-Icons-Flat` |
+
+El estilo **Plano** es el de los iconos de Nodalia: una baldosa de un solo color y el objeto hecho de piezas macizas separadas por una junta constante. Se elige en Ajustes, en Apariencia, o con `gsettings set org.gnome.desktop.interface icon-theme Nodalix-Icons-Flat`. Un icono que se añada a un estilo tiene que existir antes en `src/apps/scalable/`.
 
 ## Regenerar los iconos de Nodalix
 
-Los dibuja `packages/icons/desktop` de [nodalia-design](https://github.com/getnodalia/nodalia-design). Un icono no se retoca aquí a mano; se cambia el dibujo allí y se regenera:
+Los de Cristal los dibuja `tools/nodalix-system-icons.py`. Los del estilo Plano y los iconos del sistema (`nodalix/icons/`) los dibuja `packages/icons/desktop` de [nodalia-design](https://github.com/getnodalia/nodalia-design): un icono no se retoca aquí a mano, se cambia el dibujo allí y se regenera.
 
 ```sh
 npm run desktop -w @nodalia/icons    # en la raíz de nodalia-design
 cd packages/icons
-cp dist/desktop/apps/*.svg    RUTA/nodalix-icon-theme/src/apps/scalable/
+cp dist/desktop/apps/*.svg    RUTA/nodalix-icon-theme/nodalix/app-styles/flat/
 cp -r dist/desktop/scalable   RUTA/nodalix-icon-theme/nodalix/icons/
 cp -r dist/desktop/symbolic   RUTA/nodalix-icon-theme/nodalix/icons/
 ```
 
-Los dibujos son originales y vectoriales, solo trazados rellenos: sin filtros, patrones, fuentes, degradados ni imágenes incrustadas, para que cualquier renderizador de SVG los pinte igual. Las baldosas miden 224 px en un lienzo de 256, como las de las apps Nodalia.
-
-Cada uno es un archivo propio: no son enlaces a `file-manager.svg`, `preferences-system.svg` ni `utilities-system-monitor.svg`, que siguen siendo los iconos genéricos de Colloid con sus muchos alias.
+Los dibujos son originales y vectoriales, solo trazados rellenos: sin filtros, patrones, fuentes, degradados ni imágenes incrustadas.
 
 ## Iconos Colloid para más aplicaciones
 

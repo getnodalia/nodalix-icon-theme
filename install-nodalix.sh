@@ -16,6 +16,8 @@ Usage: ./install-nodalix.sh [-d DESTINATION] [-n THEME_NAME]
 
 Installs Nodalix's own folders, files, devices, actions and status icons with the
 Colloid application icons. Adwaita provides any name that neither set has.
+Each folder of nodalix/app-styles installs one more theme, THEME_NAME-<Style>,
+with another drawing of Nodalix's own applications and everything else inherited.
 Nodalix's own cursor theme is packaged separately from cursors/nodalix and
 selected via GNOME's cursor-theme setting.
 USAGE
@@ -45,20 +47,51 @@ for source in "$ROOT/src/apps/scalable" "$ROOT/links/apps/scalable" \
   fi
 done
 mkdir -p -- "$DEST"
-if [[ -L "$DEST/$NAME" || ( -e "$DEST/$NAME" && ! -d "$DEST/$NAME" ) ]]; then
-  echo "Refusing to overwrite a non-directory or symlink: $DEST/$NAME" >&2
-  exit 1
-fi
 
-STAGING="$(mktemp -d "$DEST/.${NAME}.tmp.XXXXXXXX")"
+STAGING=
 BACKUP=
+TARGET=
 cleanup() {
-  if [[ -n "${STAGING:-}" && -d "$STAGING" ]]; then rm -rf -- "$STAGING"; fi
-  if [[ -n "${BACKUP:-}" && -d "$BACKUP" ]]; then
-    if [[ ! -e "$DEST/$NAME" ]]; then mv -- "$BACKUP" "$DEST/$NAME"; fi
+  if [[ -n "$STAGING" && -d "$STAGING" ]]; then rm -rf -- "$STAGING"; fi
+  if [[ -n "$BACKUP" && -d "$BACKUP" ]]; then
+    if [[ ! -e "$DEST/$TARGET" ]]; then mv -- "$BACKUP" "$DEST/$TARGET"; fi
   fi
 }
 trap cleanup EXIT
+
+# Opens a private folder where the theme called $1 is built.
+begin() {
+  TARGET="$1"
+  if [[ -L "$DEST/$TARGET" || ( -e "$DEST/$TARGET" && ! -d "$DEST/$TARGET" ) ]]; then
+    echo "Refusing to overwrite a non-directory or symlink: $DEST/$TARGET" >&2
+    exit 1
+  fi
+  STAGING="$(mktemp -d "$DEST/.${TARGET}.tmp.XXXXXXXX")"
+}
+
+# Puts the theme just built in its place.
+finish() {
+  if command -v gtk-update-icon-cache >/dev/null 2>&1; then
+    gtk-update-icon-cache -f -t "$STAGING"
+  fi
+  # cp -a keeps the checkout owner's uid, so a root install would leave a system
+  # theme that user could still edit. Take ownership while the tree is private.
+  if [[ "$EUID" -eq 0 ]]; then chown -R 0:0 -- "$STAGING"; fi
+  # mktemp makes the staging directory 0700, and a strict umask does the same to
+  # everything created inside it. An installed theme must be readable by every
+  # user, or GTK silently falls back to Adwaita for every application icon.
+  chmod -R u+rwX,go+rX,go-w -- "$STAGING"
+  if [[ -d "$DEST/$TARGET" ]]; then
+    BACKUP="$(mktemp -d "$DEST/.${TARGET}.bak.XXXXXXXX")"
+    rmdir -- "$BACKUP"
+    mv -- "$DEST/$TARGET" "$BACKUP"
+  fi
+  mv -- "$STAGING" "$DEST/$TARGET"
+  STAGING=
+  if [[ -n "$BACKUP" ]]; then rm -rf -- "$BACKUP"; BACKUP=; fi
+}
+
+begin "$NAME"
 
 mkdir -p -- "$STAGING/apps/scalable"
 # Preserve custom artwork when a Colloid alias has the same basename.
@@ -99,7 +132,8 @@ done
 
 cat > "$STAGING/index.theme" <<THEME
 [Icon Theme]
-Name=Nodalix Icons
+Name=Nodalix Glass
+Name[es]=Nodalix Cristal
 Comment=Nodalix system icons with Colloid application icons
 Inherits=Adwaita,hicolor
 Directories=$DIRECTORIES
@@ -113,24 +147,40 @@ Context=Applications
 $SECTIONS
 THEME
 
-if command -v gtk-update-icon-cache >/dev/null 2>&1; then
-  gtk-update-icon-cache -f -t "$STAGING"
-fi
-
-# cp -a keeps the checkout owner's uid, so a root install would leave a system
-# theme that user could still edit. Take ownership while the tree is private.
-if [[ "$EUID" -eq 0 ]]; then chown -R 0:0 -- "$STAGING"; fi
-# mktemp makes the staging directory 0700, and a strict umask does the same to
-# everything created inside it. An installed theme must be readable by every
-# user, or GTK silently falls back to Adwaita for every application icon.
-chmod -R u+rwX,go+rX,go-w -- "$STAGING"
-
-if [[ -d "$DEST/$NAME" ]]; then
-  BACKUP="$(mktemp -d "$DEST/.${NAME}.bak.XXXXXXXX")"
-  rmdir -- "$BACKUP"
-  mv -- "$DEST/$NAME" "$BACKUP"
-fi
-mv -- "$STAGING" "$DEST/$NAME"
-STAGING=
-if [[ -n "$BACKUP" ]]; then rm -rf -- "$BACKUP"; BACKUP=; fi
+finish
 printf 'Installed %s (Nodalix system icons + Colloid apps) at %s\n' "$NAME" "$DEST/$NAME"
+
+# The other drawings of Nodalix's own applications. Each is a theme of its own that
+# only holds those icons, so choosing one changes nothing else.
+for style in "$ROOT"/nodalix/app-styles/*/; do
+  style="$(basename -- "$style")"
+  case "$style" in
+    flat) label=Flat; label_es=Plano ;;
+    *) echo "Unknown application style: $style" >&2; exit 1 ;;
+  esac
+  begin "$NAME-$label"
+  mkdir -p -- "$STAGING/apps/scalable"
+  cp -a -- "$ROOT/nodalix/app-styles/$style/." "$STAGING/apps/scalable/"
+  # The other names of these applications have to follow the style too.
+  for icon in "$ROOT/nodalix/app-styles/$style"/*.svg; do
+    find "$DEST/$NAME/apps/scalable" -maxdepth 1 -type l -lname "${icon##*/}" \
+      -exec cp -a -- {} "$STAGING/apps/scalable/" \;
+  done
+  cat > "$STAGING/index.theme" <<THEME
+[Icon Theme]
+Name=Nodalix $label
+Name[es]=Nodalix $label_es
+Comment=The icons of Nodalix with another drawing of its own applications
+Inherits=$NAME,Adwaita,hicolor
+Directories=apps/scalable
+
+[apps/scalable]
+Size=64
+MinSize=16
+MaxSize=512
+Type=Scalable
+Context=Applications
+THEME
+  finish
+  printf 'Installed %s at %s\n' "$NAME-$label" "$DEST/$NAME-$label"
+done

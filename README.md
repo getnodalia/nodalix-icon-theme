@@ -30,6 +30,8 @@ It installs `apps/scalable` and the system icons of `nodalix/icons`, with
 `Inherits=Adwaita,hicolor`, so Colloid never overrides Wi-Fi, Bluetooth,
 volume, Settings, or other Shell/control symbols. Select it with
 `gsettings set org.gnome.desktop.interface icon-theme Nodalix-Icons`.
+It also builds `Nodalix-Icons-Flat`, which inherits everything and only redraws
+Nodalix's own applications (`nodalix/app-styles/flat`).
 The independent Nodalix cursor is selected using `cursor-theme=Nodalix`.
 
 The legacy Colloid installer is retained for backwards compatibility and
