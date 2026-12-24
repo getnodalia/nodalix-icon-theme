@@ -120,9 +120,11 @@ El sistema y sus apps predeterminadas comparten el estilo de los iconos de Nodal
 Los dibuja `packages/icons/desktop` de [nodalia-design](https://github.com/getnodalia/nodalia-design). Un icono no se retoca aquí a mano; se cambia el dibujo allí y se regenera:
 
 ```sh
-node desktop/apps.mjs     RUTA/nodalix-icon-theme/src/apps/scalable
-node desktop/color.mjs    RUTA/nodalix-icon-theme/nodalix/icons/scalable
-node desktop/build.mjs    RUTA/nodalix-icon-theme/nodalix/icons/symbolic
+npm run desktop -w @nodalia/icons    # en la raíz de nodalia-design
+cd packages/icons
+cp dist/desktop/apps/*.svg    RUTA/nodalix-icon-theme/src/apps/scalable/
+cp -r dist/desktop/scalable   RUTA/nodalix-icon-theme/nodalix/icons/
+cp -r dist/desktop/symbolic   RUTA/nodalix-icon-theme/nodalix/icons/
 ```
 
 Los dibujos son originales y vectoriales, solo trazados rellenos: sin filtros, patrones, fuentes, degradados ni imágenes incrustadas, para que cualquier renderizador de SVG los pinte igual. Las baldosas miden 224 px en un lienzo de 256, como las de las apps Nodalia.
