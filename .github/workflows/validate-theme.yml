@@ -33,5 +33,10 @@ jobs:
           bash ./install-nodalix.sh --dest "$dest"
           theme="$dest/Nodalix-Icons"
           grep -Fx 'Inherits=Adwaita,hicolor' "$theme/index.theme"
-          grep -Fx 'Directories=apps/scalable' "$theme/index.theme"
+          grep -E '^Directories=apps/scalable,scalable/' "$theme/index.theme"
           test -n "$(find "$theme/apps/scalable" -type f -name '*.svg' -print -quit)"
+          test -f "$theme/scalable/places/folder.svg"
+          test -f "$theme/symbolic/actions/open-menu-symbolic.svg"
+          # Every directory of the index exists, and every directory is in the index.
+          diff <(grep -oP '^\[\K[^]]+/[^]]+' "$theme/index.theme" | sort) \
+               <(find "$theme" -mindepth 2 -maxdepth 2 -type d -printf '%P\n' | sort)

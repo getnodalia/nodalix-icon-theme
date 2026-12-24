@@ -1,12 +1,12 @@
 # Nodalix Icon Theme
 
-Tema híbrido predeterminado de Nodalix OS, mantenido en un único repositorio:
+Tema predeterminado de Nodalix OS, mantenido en un único repositorio:
 
-- **GNOME Shell, controles, Wi-Fi, Bluetooth, estados y Ajustes:** iconos originales de **Adwaita**, heredados mediante `Inherits=Adwaita,hicolor`.
+- **Carpetas, archivos, dispositivos, acciones, estados y controles:** iconos propios de Nodalix, en `nodalix/icons/`. Son 71 de color (`scalable/`) y los símbolos de una sola tinta que GTK tiñe con el color del texto (`symbolic/`). Llevan los nombres estándar de freedesktop, así que los usa cualquier app que respete el tema del sistema. Un nombre que no esté se hereda de **Adwaita** (`Inherits=Adwaita,hicolor`).
 - **Aplicaciones:** [Colloid](https://github.com/vinceliuice/Colloid-icon-theme), más los SVG específicos de Nodalix en `src/apps/scalable/` y sus alias en `links/apps/scalable/`.
 - **Cursor:** cursores propios de Nodalix, dibujados por `cursors/nodalix/draw.py`. El cursor se elige mediante la configuración independiente `cursor-theme=Nodalix`, no con `icon-theme`.
 
-La instalación principal **no copia iconos de acciones, estados, dispositivos o símbolos de Colloid**. Adwaita se actualiza con el sistema, sin duplicar sus archivos en este repositorio.
+La instalación principal **no copia iconos de acciones, estados, dispositivos o símbolos de Colloid**. GNOME Shell y algunas apps llevan dentro parte de sus símbolos; esos no los cambia ningún tema.
 
 ## Dónde meter un icono nuevo
 
@@ -16,7 +16,7 @@ Ejemplo: si el escritorio dice `Icon=org.audacityteam.Audacity4portable`, el arc
 
 `./install.sh` copia esa carpeta tal cual. La variante oscura enlaza los iconos de aplicaciones a la clara, así que basta con dejarlos una vez en `scalable`.
 
-## Instalar el tema híbrido de Nodalix
+## Instalar el tema de Nodalix
 
 ```sh
 ./install.sh
@@ -24,7 +24,7 @@ Ejemplo: si el escritorio dice `Icon=org.audacityteam.Audacity4portable`, el arc
 gsettings set org.gnome.desktop.interface icon-theme 'Nodalix-Icons'
 ```
 
-El instalador crea `~/.local/share/icons/Nodalix-Icons` (o `/usr/share/icons/Nodalix-Icons` con permisos de root). Solo incluye `apps/scalable` y hereda todo lo demás de Adwaita. No instala cursores: se gestionan de forma independiente desde `cursors/nodalix/`.
+El instalador crea `~/.local/share/icons/Nodalix-Icons` (o `/usr/share/icons/Nodalix-Icons` con permisos de root). Incluye `apps/scalable`, `scalable/` y `symbolic/`, y hereda de Adwaita lo que falte. No instala cursores: se gestionan de forma independiente desde `cursors/nodalix/`.
 
 Para mantener compatibilidad con paquetes históricos, `./install.sh -n Colloid -t teal -b` conserva la instalación completa de Colloid, **pero no debe seleccionarse como tema global de Nodalix**.
 
@@ -58,7 +58,7 @@ Craft Launcher, SolidCraft y Audacity 4 portable usan el fondo de baldosa de Col
 
 Cada app Nodalia lleva la cara de la figura histórica de su oficio, dibujada en colores planos y con un rasgo convertido en una pieza de lo que hace la app; el color dice de qué suite es. Es el icono oficial: quien elige otro dibujo dentro de la app lo ve también en el dock, porque la app escribe entonces su propia entrada de escritorio. Van en la retícula de Colloid: baldosa de 224 px dentro del lienzo de 256 (16 px de margen), radio de 51,5 px y la misma sombra suave. Son apps propias, separadas de las Craft: los iconos `ai.storyteller.*` e `io.tangencylabs.solidcraft` siguen siendo los de las Craft, y el de cada app Nodalia va con su propio nombre, `dev.danielmiguelt.<App>`, que es el `Icon=` de su `.desktop`.
 
-Tres apps se instalan con Nodalix y aquí no llevan su cara, que es para los demás sistemas y viaja con cada app: Vinilo enlaza al icono de música de Colloid (`gnome-music.svg`), y Brújula y Buzón llevan el icono «Porcelana» de Nodalix (ver más abajo).
+Tres apps se instalan con Nodalix y aquí no llevan su cara, que es para los demás sistemas y viaja con cada app: Vinilo enlaza al icono de música de Colloid (`gnome-music.svg`), y Brújula y Buzón llevan el icono de Nodalix (ver más abajo).
 
 | Aplicación | Archivo | Alias |
 | --- | --- | --- |
@@ -113,28 +113,19 @@ Son dibujos vectoriales sin imágenes incrustadas ni filtros. Los hace `packages
 | Enlace móvil | `nodalix-phone-link.svg` | — |
 | Logo de Nodalix OS | `nodalix-logo.svg` | — |
 
-El sistema y sus apps predeterminadas comparten el estilo **Porcelana**: la misma baldosa blanca para todas, y el color y el volumen en el objeto, iluminado desde arriba. Son los iconos que usan los `.desktop` de las apps propias de Nodalix; los de GNOME System Monitor y GNOME Settings no cambian.
+El sistema y sus apps predeterminadas comparten el estilo de los iconos de Nodalia: una baldosa plana del color de la app y, encima, su objeto hecho de piezas macizas separadas por una junta constante. Son los iconos que usan los `.desktop` de las apps propias de Nodalix; los de GNOME System Monitor y GNOME Settings no cambian. El icono de Bazaar (`io.github.kolunmi.Bazaar.svg`) se mantiene solo para el Bazaar original.
 
-- **Logo de Nodalix OS:** la N plegada, en azul y turquesa.
-- **Archivador:** una carpeta azul con un papel.
-- **Ajustes:** un engranaje de acero.
-- **Monitor del sistema:** una pantalla con un pulso verde.
-- **Nodalix Store:** una bolsa violeta, sin letra. El icono de Bazaar (`io.github.kolunmi.Bazaar.svg`) se mantiene solo para el Bazaar original.
-- **Brújula:** una brújula naranja.
-- **Buzón:** un sobre rojo.
-- **Notas:** una libreta de cabecera amarilla.
-- **Calculadora:** una calculadora de bolsillo.
-- **Terminal:** una pantalla con su línea de órdenes.
-- **Vista previa:** una foto y una lupa.
-- **Editor de texto:** una página con líneas y cursor.
-- **Capturas:** una cámara.
-- **Calendario:** un mes con el día marcado.
-- **Mapas:** un mapa plegado con su chincheta.
-- **Recordatorios:** una lista con casillas.
-- **Tiempo:** sol y nube.
-- **Enlace móvil:** un teléfono que envía una tarjeta.
+## Regenerar los iconos de Nodalix
 
-Los dibuja `tools/nodalix-system-icons.py`, que solo necesita Python: sin argumentos regenera todos y con uno o varios nombres, solo esos. Un icono no se retoca a mano; se cambia el dibujo en el script y se regenera. Los dibujos son originales y vectoriales, sobre una baldosa de 224 px con esquinas continuas en un lienzo de 256. Usan solo trazados, recortes y degradados lineales: sin filtros, patrones, fuentes ni imágenes incrustadas, para que cualquier renderizador de SVG los pinte igual. Las sombras suaves son copias translúcidas de la forma, cada una un poco más ancha.
+Los dibuja `packages/icons/desktop` de [nodalia-design](https://github.com/getnodalia/nodalia-design). Un icono no se retoca aquí a mano; se cambia el dibujo allí y se regenera:
+
+```sh
+node desktop/apps.mjs     RUTA/nodalix-icon-theme/src/apps/scalable
+node desktop/color.mjs    RUTA/nodalix-icon-theme/nodalix/icons/scalable
+node desktop/build.mjs    RUTA/nodalix-icon-theme/nodalix/icons/symbolic
+```
+
+Los dibujos son originales y vectoriales, solo trazados rellenos: sin filtros, patrones, fuentes, degradados ni imágenes incrustadas, para que cualquier renderizador de SVG los pinte igual. Las baldosas miden 224 px en un lienzo de 256, como las de las apps Nodalia.
 
 Cada uno es un archivo propio: no son enlaces a `file-manager.svg`, `preferences-system.svg` ni `utilities-system-monitor.svg`, que siguen siendo los iconos genéricos de Colloid con sus muchos alias.
 
