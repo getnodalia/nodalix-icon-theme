@@ -1,16 +1,20 @@
-# Capitaine Cursors for Nodalix
+# Nodalix cursors
 
-Artwork, hotspots, aliases and animation timings come from Capitaine Cursors r4
-by Keefer Rourke and contributors, based on KDE Breeze. The original license
-is preserved in COPYING (LGPL-3.0-or-later). The original source archive is
-https://github.com/keeferrourke/capitaine-cursors/releases/tag/r4 and has SHA-256
-41f66e9f4d41729dc5e9185aab3bc4a719fdcca939e6f3f590b6b811b28dedd2.
+Original artwork of Nodalia, under this repository's licence (GPL-3.0, see `LICENSE` at the root).
+They replace Capitaine Cursors, which Nodalix OS used until version 0.5 of the package. Nothing of
+that theme is kept: `draw.py` draws every cursor from its own shapes.
 
-Nodalix builds the dark SVG artwork into GNOME's scalable format and Xcursor.
-The raster sizes include an exact 30 px rendition. The scalable source,
-hotspots, animation frame timing and compatibility aliases are retained.
+The body is ink with a white edge, so it reads on any background, and the piece that says what the
+cursor does is in the accent of Nodalix, the same grammar as the Nodalia icons. The two waiting
+cursors turn once a second in 30 frames.
 
-Build with Python, librsvg and xcursorgen installed. The output directory
-must be new.
+- `draw.py` writes `src/svg` (24 x 24 drawings) and `src/config` (hotspot, and frames and delay in
+  milliseconds for the animated ones). Change the drawing there, never the SVG.
+- `src/cursor-aliases` maps the X11, CSS and legacy names to those cursors.
+- `build.py` makes GNOME's scalable format and Xcursor, with an exact 30 px rendition. It needs
+  Python, librsvg and xcursorgen, and the output directory must be new.
 
-    python3 cursors/nodalix/build.py cursors/nodalix/src /tmp/Nodalix
+```sh
+python3 cursors/nodalix/draw.py
+python3 cursors/nodalix/build.py cursors/nodalix/src /tmp/Nodalix
+```

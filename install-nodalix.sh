@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Compose Nodalix Icons: Colloid application artwork; Adwaita system controls.
+# Compose Nodalix Icons: Nodalix's own system icons and Colloid application artwork.
 set -euo pipefail
 
 ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
@@ -14,9 +14,10 @@ usage() {
   cat <<'USAGE'
 Usage: ./install-nodalix.sh [-d DESTINATION] [-n THEME_NAME]
 
-Installs the Nodalix Colloid application icons with Adwaita providing system,
-shell, action, device and status icons. The Capitaine-based cursor is packaged
-separately from cursors/nodalix and selected via GNOME's cursor-theme setting.
+Installs Nodalix's own folders, files, devices, actions and status icons with the
+Colloid application icons. Adwaita provides any name that neither set has.
+Nodalix's own cursor theme is packaged separately from cursors/nodalix and
+selected via GNOME's cursor-theme setting.
 USAGE
 }
 while (( $# )); do
@@ -36,7 +37,8 @@ if [[ ! "$NAME" =~ ^[A-Za-z0-9._-]+$ || "$NAME" == Nodalix ]]; then
   echo 'Invalid theme name (Nodalix is reserved for the cursor theme).' >&2
   exit 2
 fi
-for source in "$ROOT/src/apps/scalable" "$ROOT/links/apps/scalable"; do
+for source in "$ROOT/src/apps/scalable" "$ROOT/links/apps/scalable" \
+  "$ROOT/nodalix/icons/scalable" "$ROOT/nodalix/icons/symbolic"; do
   if [[ ! -d "$source" ]]; then
     echo "Missing icon source directory: $source" >&2
     exit 1
@@ -65,12 +67,42 @@ cp -an -- "$ROOT/links/apps/scalable/." "$STAGING/apps/scalable/"
 # Keep the teal application accent already used by Nodalix's Colloid package.
 find "$STAGING/apps/scalable" -maxdepth 1 -type f -name '*.svg' -exec sed -i 's/#60c0f0/#4DB6AC/g' {} +
 
-cat > "$STAGING/index.theme" <<'THEME'
+# System icons are Nodalix's own, never Colloid's. Adwaita fills in what is missing.
+cp -a -- "$ROOT/nodalix/icons/scalable" "$ROOT/nodalix/icons/symbolic" "$STAGING/"
+# Colloid names some file types and devices as if they were apps: Nodalix's drawing wins.
+for icon in "$STAGING"/scalable/*/*.svg; do
+  alias="$STAGING/apps/scalable/${icon##*/}"
+  if [[ -e "$alias" || -L "$alias" ]]; then
+    # A link and not a removal: other Colloid names point at this one.
+    ln -sfn -- "../../${icon#"$STAGING"/}" "$alias"
+  fi
+done
+
+context_of() {
+  case "$1" in
+    actions) echo Actions ;; categories) echo Categories ;; devices) echo Devices ;;
+    emblems) echo Emblems ;; emotes) echo Emotes ;; mimetypes) echo MimeTypes ;;
+    places) echo Places ;; status) echo Status ;; *) echo UI ;;
+  esac
+}
+DIRECTORIES=apps/scalable
+SECTIONS=
+for directory in "$STAGING"/scalable/*/ "$STAGING"/symbolic/*/; do
+  directory="${directory#"$STAGING"/}"
+  directory="${directory%/}"
+  size=64
+  if [[ "$directory" == symbolic/* ]]; then size=16; fi
+  DIRECTORIES+=",$directory"
+  SECTIONS+=$'\n'"[$directory]"$'\n'"Size=$size"$'\nMinSize=8\nMaxSize=512\nType=Scalable\n'
+  SECTIONS+="Context=$(context_of "${directory##*/}")"$'\n'
+done
+
+cat > "$STAGING/index.theme" <<THEME
 [Icon Theme]
 Name=Nodalix Icons
-Comment=Colloid application icons with Adwaita system and GNOME Shell icons
+Comment=Nodalix system icons with Colloid application icons
 Inherits=Adwaita,hicolor
-Directories=apps/scalable
+Directories=$DIRECTORIES
 
 [apps/scalable]
 Size=64
@@ -78,9 +110,9 @@ MinSize=16
 MaxSize=512
 Type=Scalable
 Context=Applications
+$SECTIONS
 THEME
 
-# All system/status/symbolic icons are inherited from Adwaita, never Colloid.
 if command -v gtk-update-icon-cache >/dev/null 2>&1; then
   gtk-update-icon-cache -f -t "$STAGING"
 fi
@@ -101,4 +133,4 @@ fi
 mv -- "$STAGING" "$DEST/$NAME"
 STAGING=
 if [[ -n "$BACKUP" ]]; then rm -rf -- "$BACKUP"; BACKUP=; fi
-printf 'Installed %s (Colloid apps + Adwaita controls) at %s\n' "$NAME" "$DEST/$NAME"
+printf 'Installed %s (Nodalix system icons + Colloid apps) at %s\n' "$NAME" "$DEST/$NAME"

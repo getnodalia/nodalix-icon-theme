@@ -1,4 +1,4 @@
-"""Build both Linux cursor formats from Capitaine's original SVG and specs."""
+"""Build both Linux cursor formats from the SVG and specs that draw.py writes."""
 import json
 from pathlib import Path
 import shutil
@@ -13,7 +13,7 @@ def build(source, target):
     raster.mkdir(parents=True, exist_ok=True)
     scalable.mkdir(parents=True, exist_ok=True)
     sizes = (24, 28, 30, 32, 36, 40, 48, 60, 72, 96, 120, 144)
-    for spec in sorted((source / 'config').glob('*/*.spec')):
+    for spec in sorted((source / 'config').glob('*.spec')):
         name = spec.stem
         x, y, *animation = map(int, spec.read_text().split())
         filenames = ([f'{name}-{index:02d}.svg' for index in range(animation[0])]
@@ -22,7 +22,7 @@ def build(source, target):
         cursor.mkdir()
         frames = []
         for filename in filenames:
-            shutil.copyfile(source / 'svg' / 'dark' / filename, cursor / filename)
+            shutil.copyfile(source / 'svg' / filename, cursor / filename)
             frame = dict(filename=filename, hotspot_x=x, hotspot_y=y, nominal_size=24)
             if animation:
                 frame['delay'] = animation[1]
@@ -42,8 +42,6 @@ def build(source, target):
             subprocess.run(['xcursorgen', 'frames', str(raster / name)], cwd=scratch, check=True)
 
     aliases = (source / 'cursor-aliases').read_text().splitlines()
-    aliases += ['X_cursor x-cursor', 'all-resize all-scroll', 'dnd-ask help',
-                'ew-resize size_hor', 'ns-resize size_ver', 'top_left_arrow default']
     for output in (raster, scalable):
         for line in aliases:
             alias, name = line.split()
@@ -51,7 +49,7 @@ def build(source, target):
                 (output / alias).symlink_to(name)
         for alias in output.iterdir():
             if not alias.exists():
-                raise ValueError(f'Broken Capitaine cursor alias {alias.name}')
+                raise ValueError(f'Broken cursor alias {alias.name}')
 
 
 if __name__ == '__main__':
